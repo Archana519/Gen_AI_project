@@ -1,0 +1,242 @@
+"""Turn runs.jsonl files into tables, figures and LaTeX macros for the paper.
+
+    python -m mascg.analyze --runs results/local --paper paper
+
+Budget replay: a candidate counts at budget b if the LLM call that produced it
+started with fewer than b tokens spent. The system's answer at b is its first
+candidate that passed the visible tests, otherwise its last candidate.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import math
+import os
+from collections import defaultdict
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+SYSTEMS = ["single", "multi", "multi_rag", "router"]
+LABEL = {"single": "Single agent (self-repair)", "multi": "Planner-Coder-Tester",
+         "multi_rag": "P-C-T + RAG memory", "router": "Cost-aware router (ours)"}
+SHORT = {"single": "Single", "multi": "PCT", "multi_rag": "PCT+RAG", "router": "Router"}
+COLOR = {"single": "#4C72B0", "multi": "#DD8452", "multi_rag": "#55A868", "router": "#C44E52"}
+BUDGETS = [500, 1000, 1500, 2000, 3000, 4000]
+# USD per 1M tokens (input, output); public list prices, used to estimate API cost
+PRICES = {"Gemini 2.0 Flash": (0.10, 0.40), "GPT-4o-mini": (0.15, 0.60)}
+
+
+def load(runs_dir: str) -> tuple[list[dict], dict]:
+    recs, meta = [], {}
+    for p in sorted(glob.glob(os.path.join(runs_dir, "**", "runs.jsonl"), recursive=True)):
+        recs += [json.loads(l) for l in open(p)]
+        m = os.path.join(os.path.dirname(p), "meta.json")
+        if os.path.exists(m):
+            meta = json.load(open(m))
+    by_task = defaultdict(dict)
+    for r in recs:
+        by_task[r["task_id"]][r["system"]] = r
+    complete = {t for t, d in by_task.items() if all(s in d for s in SYSTEMS)}
+    return [r for r in recs if r["task_id"] in complete], meta
+
+
+def at_budget(r: dict, b: int) -> tuple[bool, int]:
+    """(hidden pass, tokens spent) for record r had the budget been b."""
+    cands = [c for c in r["candidates"] if c["start_tokens"] < b]
+    started = [c for c in r["calls"] if c["cumulative"] - c["prompt"] - c["completion"] < b]
+    spent = started[-1]["cumulative"] if started else 0
+    if not cands:
+        return False, spent
+    ok = next((c for c in cands if c["visible_pass"]), None)
+    if ok:
+        return ok["hidden_pass"], ok["end_tokens"]
+    return cands[-1]["hidden_pass"], spent
+
+
+def mcnemar(a: list[bool], b: list[bool]) -> tuple[int, int, float]:
+    """Exact two-sided McNemar test on paired outcomes."""
+    n01 = sum(1 for x, y in zip(a, b) if x and not y)
+    n10 = sum(1 for x, y in zip(a, b) if y and not x)
+    n = n01 + n10
+    if n == 0:
+        return n01, n10, 1.0
+    k = min(n01, n10)
+    p = sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n
+    return n01, n10, min(1.0, 2 * p)
+
+
+def summarise(recs: list[dict], max_budget: int) -> dict:
+    out = {}
+    groups = {"HumanEval": [r for r in recs if r["benchmark"] == "HumanEval"],
+              "MBPP": [r for r in recs if r["benchmark"] == "MBPP"], "All": recs}
+    for g, rs in groups.items():
+        for s in SYSTEMS:
+            x = [r for r in rs if r["system"] == s]
+            if not x:
+                continue
+            d = {"n": len(x)}
+            for b in BUDGETS + [max_budget]:
+                res = [at_budget(r, b) for r in x]
+                d[f"pass@{b}"] = 100 * sum(p for p, _ in res) / len(x)
+                d[f"tokens@{b}"] = sum(t for _, t in res) / len(x)
+            d["pass"] = 100 * sum(r["passed"] for r in x) / len(x)
+            d["tokens"] = sum(r["tokens"] for r in x) / len(x)
+            d["prompt_tokens"] = sum(r["prompt_tokens"] for r in x) / len(x)
+            d["completion_tokens"] = sum(r["completion_tokens"] for r in x) / len(x)
+            d["calls"] = sum(r["n_calls"] for r in x) / len(x)
+            d["latency"] = sum(r["llm_seconds"] for r in x) / len(x)
+            lat = sorted(r["llm_seconds"] for r in x)
+            d["p95_latency"] = lat[min(len(lat) - 1, int(0.95 * len(lat)))]
+            d["first_try"] = 100 * sum(bool(r["candidates"]) and r["candidates"][0]["hidden_pass"]
+                                       for r in x) / len(x)
+            d["escalation"] = 100 * sum(r["escalated"] for r in x) / len(x)
+            for name, (pin, pout) in PRICES.items():
+                d[f"cost1k_{name}"] = 1000 * (d["prompt_tokens"] * pin
+                                              + d["completion_tokens"] * pout) / 1e6
+            roles = defaultdict(float)
+            for r in x:
+                for c in r["calls"]:
+                    roles[c["role"]] += c["prompt"] + c["completion"]
+            d["role_tokens"] = {k: v / len(x) for k, v in roles.items()}
+            out[f"{g}/{s}"] = d
+    return out
+
+
+def tex_macros(summ: dict, tests: dict, meta: dict, n_tasks: dict) -> str:
+    def key(s):  # LaTeX macro names cannot contain digits or underscores
+        return "".join(w.capitalize() for w in s.replace("@", " ").replace("_", " ").split()
+                       if not w.isdigit())
+    lines = [f"\\newcommand{{\\NHE}}{{{n_tasks['HumanEval']}}}",
+             f"\\newcommand{{\\NMBPP}}{{{n_tasks['MBPP']}}}",
+             f"\\newcommand{{\\NTasks}}{{{n_tasks['HumanEval'] + n_tasks['MBPP']}}}",
+             f"\\newcommand{{\\MaxBudget}}{{{meta.get('budget', '')}}}"]
+    for gk, d in summ.items():
+        g, s = gk.split("/")
+        for m in ("pass", "tokens", "calls", "latency", "escalation", "first_try"):
+            lines.append(f"\\newcommand{{\\{key(g)}{key(s)}{key(m)}}}{{{d[m]:.1f}}}")
+        for b in BUDGETS:
+            w = {500: "Half", 1000: "One", 1500: "OneHalf", 2000: "Two",
+                 3000: "Three", 4000: "Four"}[b]
+            lines.append(f"\\newcommand{{\\{key(g)}{key(s)}Pass{w}k}}{{{d[f'pass@{b}']:.1f}}}")
+    for name, (n01, n10, p) in tests.items():
+        lines.append(f"\\newcommand{{\\P{key(name)}}}{{{p:.3f}}}")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", default="results/local")
+    ap.add_argument("--paper", default="paper")
+    a = ap.parse_args()
+    recs, meta = load(a.runs)
+    maxb = meta.get("budget", 4000)
+    figdir = os.path.join(a.paper, "figures")
+    os.makedirs(figdir, exist_ok=True)
+    summ = summarise(recs, maxb)
+    n_tasks = {b: len({r["task_id"] for r in recs if r["benchmark"] == b})
+               for b in ("HumanEval", "MBPP")}
+
+    def outcomes(s):
+        return [r["passed"] for r in sorted((r for r in recs if r["system"] == s),
+                                            key=lambda r: r["task_id"])]
+    tests = {"single vs multi": mcnemar(outcomes("single"), outcomes("multi")),
+             "multi vs multirag": mcnemar(outcomes("multi"), outcomes("multi_rag")),
+             "single vs router": mcnemar(outcomes("single"), outcomes("router")),
+             "multirag vs router": mcnemar(outcomes("multi_rag"), outcomes("router"))}
+
+    json.dump({"meta": meta, "n_tasks": n_tasks, "summary": summ,
+               "mcnemar": {k: {"a_only": v[0], "b_only": v[1], "p": v[2]}
+                           for k, v in tests.items()}},
+              open(os.path.join(a.runs, "summary.json"), "w"), indent=1)
+    open(os.path.join(a.paper, "results_macros.tex"), "w").write(
+        tex_macros(summ, tests, meta, n_tasks))
+
+    # ---------------------------------------------------------------- tables
+    rows = []
+    for s in SYSTEMS:
+        h, m, al = summ[f"HumanEval/{s}"], summ[f"MBPP/{s}"], summ[f"All/{s}"]
+        rows.append(f"{LABEL[s]} & {h['pass']:.1f} & {m['pass']:.1f} & {al['pass']:.1f} & "
+                    f"{al['tokens']:.0f} & {al['calls']:.2f} & {al['latency']:.1f} & "
+                    f"{al['cost1k_Gemini 2.0 Flash']:.3f} \\\\")
+    open(os.path.join(a.paper, "table_main.tex"), "w").write("\n".join(rows) + "\n")
+
+    rows = []
+    for s in SYSTEMS:
+        al = summ[f"All/{s}"]
+        rows.append(f"{LABEL[s]} & " + " & ".join(f"{al[f'pass@{b}']:.1f}" for b in BUDGETS)
+                    + " \\\\")
+    open(os.path.join(a.paper, "table_budget.tex"), "w").write("\n".join(rows) + "\n")
+
+    rows = []
+    for name, (n01, n10, p) in tests.items():
+        x, y = name.split(" vs ")
+        rows.append(f"{x.replace('multirag', 'PCT+RAG').replace('multi', 'PCT').title()} vs "
+                    f"{y.replace('multirag', 'PCT+RAG').replace('multi', 'PCT').title()} & "
+                    f"{n01} & {n10} & {p:.3f} \\\\")
+    open(os.path.join(a.paper, "table_mcnemar.tex"), "w").write("\n".join(rows) + "\n")
+
+    # --------------------------------------------------------------- figures
+    plt.rcParams.update({"font.size": 9, "font.family": "serif"})
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True)
+    for ax, g in zip(axes, ("HumanEval", "MBPP")):
+        for s in SYSTEMS:
+            d = summ[f"{g}/{s}"]
+            ax.plot(BUDGETS, [d[f"pass@{b}"] for b in BUDGETS], marker="o", ms=3.5,
+                    color=COLOR[s], label=LABEL[s])
+        ax.set_title(g)
+        ax.set_xlabel("Token budget per task")
+        ax.grid(alpha=.3)
+    axes[0].set_ylabel("pass@1 (%)")
+    axes[1].legend(fontsize=7, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(os.path.join(figdir, "budget_curves.pdf"))
+    fig.savefig(os.path.join(figdir, "budget_curves.png"), dpi=200)
+
+    fig, ax = plt.subplots(figsize=(3.4, 2.6))
+    for s in SYSTEMS:
+        d = summ[f"All/{s}"]
+        ax.scatter(d["tokens"], d["pass"], s=45, color=COLOR[s], label=SHORT[s], zorder=3)
+        ax.annotate(SHORT[s], (d["tokens"], d["pass"]), textcoords="offset points",
+                    xytext=(5, -9), fontsize=7)
+    ax.set_xlabel("Mean tokens per task")
+    ax.set_ylabel("pass@1 (%)")
+    ax.grid(alpha=.3)
+    fig.tight_layout()
+    fig.savefig(os.path.join(figdir, "cost_accuracy.pdf"))
+    fig.savefig(os.path.join(figdir, "cost_accuracy.png"), dpi=200)
+
+    fig, ax = plt.subplots(figsize=(3.4, 2.6))
+    role_order = ["agent", "planner", "coder", "tester"]
+    rcol = {"agent": "#8172B3", "planner": "#DD8452", "coder": "#55A868", "tester": "#C44E52"}
+    bottom = [0.0] * len(SYSTEMS)
+    for role in role_order:
+        vals = [summ[f"All/{s}"]["role_tokens"].get(role, 0) for s in SYSTEMS]
+        ax.bar([SHORT[s] for s in SYSTEMS], vals, bottom=bottom, color=rcol[role],
+               label=role.capitalize() if role != "agent" else "Single agent")
+        bottom = [b + v for b, v in zip(bottom, vals)]
+    ax.set_ylabel("Mean tokens per task")
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(os.path.join(figdir, "role_tokens.pdf"))
+    fig.savefig(os.path.join(figdir, "role_tokens.png"), dpi=200)
+
+    print(f"tasks: {n_tasks}  model: {meta.get('model')}")
+    print(f"{'system':<12}{'HE':>7}{'MBPP':>7}{'All':>7}{'tok':>7}{'calls':>7}"
+          f"{'lat(s)':>8}{'esc%':>6}")
+    for s in SYSTEMS:
+        h, m, al = summ[f"HumanEval/{s}"], summ[f"MBPP/{s}"], summ[f"All/{s}"]
+        print(f"{s:<12}{h['pass']:7.1f}{m['pass']:7.1f}{al['pass']:7.1f}{al['tokens']:7.0f}"
+              f"{al['calls']:7.2f}{al['latency']:8.1f}{al['escalation']:6.1f}")
+    print("budget curve (All):")
+    for s in SYSTEMS:
+        print(f"  {s:<10}", " ".join(f"{summ[f'All/{s}'][f'pass@{b}']:5.1f}" for b in BUDGETS))
+    for k, v in tests.items():
+        print(f"McNemar {k}: {v}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,12 @@
+langgraph>=0.2
+langchain-core>=0.3
+llama-cpp-python>=0.3      # local CPU backend (pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu)
+openai>=1.40               # OpenAI-compatible backend: Gemini, Groq, Ollama, OpenRouter
+faiss-cpu>=1.8
+sentence-transformers>=3.0
+datasets>=2.20
+huggingface_hub>=0.24
+streamlit>=1.38
+matplotlib>=3.8
+pandas>=2.0
+python-docx>=1.1

@@ -1,0 +1,20 @@
+Multi-agent large language model (LLM) frameworks, in which a planner, a
+programmer and a tester collaborate, report strong code-generation results,
+but they also spend several times more tokens than a single model. It is
+therefore unclear whether their gains come from collaboration or simply from
+extra compute. We build a role-specialised Planner--Coder--Tester framework in
+LangGraph, add a retrieval-augmented shared agent memory (FAISS over solved
+problems), and propose a cost-aware router that escalates a task to the team
+only when a cheap single-agent attempt fails its visible tests. All systems
+draw from one shared per-task token budget, and a budget-replay protocol
+yields exact accuracy at every budget from a single run. On \NTasks{}
+HumanEval and MBPP tasks with a 1.5B-parameter open model running on a CPU,
+a single self-repairing agent achieved \AllSinglePass{}\% pass@1 at
+\AllSingleTokens{} tokens per task. The team achieved \AllMultiPass{}\% at
+$2.2\times$ the tokens, and retrieval reduced it to \AllMultiRagPass{}\%.
+The router reached \AllRouterPass{}\%, significantly above the RAG team
+($p=\PMultiragVsRouter{}$) with 57\% fewer tokens, escalating only
+\AllRouterEscalation{}\% of the tasks. Our results show that, for small
+models, role specialisation and retrieval do not pay for their cost, and that
+cost-aware routing is a safe way to deploy them. The application, harness and
+logs are released.

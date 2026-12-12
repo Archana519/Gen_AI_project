@@ -1,0 +1,163 @@
+\section{Introduction}
+Large language models (LLMs) now write working code from natural-language
+specifications~\cite{chen2021codex,austin2021mbpp,hui2024qwencoder}. A popular
+way to push them further is to organise several LLM instances into a
+\emph{team} of role-specialised agents, such as an analyst, a programmer and a
+tester, that talk to each other until the code works. ChatDev~\cite{qian2024chatdev},
+MetaGPT~\cite{hong2024metagpt}, Self-collaboration~\cite{dong2023selfcollab},
+AgentCoder~\cite{huang2023agentcoder} and MapCoder~\cite{islam2024mapcoder}
+all report clear gains over a single prompt.
+
+These gains come at a price. Every additional agent turn re-reads the
+problem, the plan and the previous code, so a team easily spends several
+times the tokens of a single agent. Kapoor \emph{et al.}~\cite{kapoor2024agents}
+argue that agent evaluations which ignore cost can be misleading, and
+work on repeated sampling~\cite{brown2024monkeys} shows that simply spending
+more inference compute improves accuracy. A natural question follows:
+\emph{are multi-agent code generators better because of collaboration, or only
+because they spend more?} A single agent that repairs its own code from test
+feedback~\cite{chen2024selfdebug,shinn2023reflexion} is a strong and cheap
+competitor, but it is rarely compared with a team under the same budget.
+
+This paper answers the question with a controlled experiment and turns the
+answer into a practical system. Our contributions are:
+\begin{enumerate}
+\item \textbf{Equal-budget evaluation.} We implement a single self-repairing
+agent and a Planner--Coder--Tester team in LangGraph and charge every LLM call
+of every agent to one shared per-task token budget. A \emph{budget-replay}
+protocol gives exact pass@1 for every budget from 500 to \MaxBudget{} tokens
+from a single run.
+\item \textbf{RAG shared agent memory.} We add a FAISS~\cite{johnson2019faiss}
+vector memory of solved problems, seeded from data disjoint from the test sets
+and extended online with the team's own solutions, and measure its effect.
+\item \textbf{Cost-aware orchestration.} We propose a router that tries a
+cheap single-agent solution first and escalates to the RAG-augmented team
+only when the visible tests fail, in the spirit of LLM cascades~\cite{chen2023frugalgpt,ong2024routellm}.
+\item \textbf{A fully local, reproducible application.} The whole system,
+including a Streamlit interface, runs on a 4-core CPU with a 1.5B-parameter
+open model and no API key; the code and raw logs are released.
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Multi-agent code generation.} ChatDev~\cite{qian2024chatdev} and
+MetaGPT~\cite{hong2024metagpt} simulate software companies with many roles.
+Self-collaboration~\cite{dong2023selfcollab} uses analyst, coder and tester
+roles; AgentCoder~\cite{huang2023agentcoder} separates a programmer, a test
+designer and a test executor; MapCoder~\cite{islam2024mapcoder} chains
+retrieval, planning, coding and debugging agents. General frameworks such as
+AutoGen~\cite{wu2023autogen} and LangGraph make such pipelines easy to build.
+These works report accuracy, but not accuracy at a matched token budget.
+
+\textbf{Single-agent self-repair.} Self-Debugging~\cite{chen2024selfdebug},
+Reflexion~\cite{shinn2023reflexion} and LDB~\cite{zhong2024ldb} let one model
+refine its own program from execution feedback; ReAct~\cite{yao2023react}
+interleaves reasoning and acting. These form our single-agent baseline.
+
+\textbf{Repository-level agents.} SWE-bench~\cite{jimenez2024swebench} evaluates
+fixes to real GitHub issues. SWE-agent~\cite{yang2024sweagent} designs an
+agent--computer interface, while Agentless~\cite{xia2024agentless} shows that a
+simple fixed pipeline can match complex agents at lower cost. This supports
+our view that agent complexity must justify its cost.
+
+\textbf{Cost and routing.} FrugalGPT~\cite{chen2023frugalgpt} cascades
+models from cheap to expensive, and RouteLLM~\cite{ong2024routellm} learns
+which model to call. We apply the cascade idea to \emph{agent topologies}
+instead of models: the cheap tier is a single agent and the expensive tier is the team.
+
+\textbf{Retrieval augmentation.} RAG~\cite{lewis2020rag} grounds generation
+in retrieved documents. MapCoder retrieves self-generated exemplars; we instead
+retrieve real solved problems with Sentence-BERT~\cite{reimers2019sbert}
+embeddings, and write the team's verified solutions back as shared memory.
+
+\section{System Design}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/architecture.pdf}
+\caption{Cost-aware Planner--Coder--Tester framework. A cheap single-agent
+attempt is checked against the visible tests; only failures are escalated to
+the retrieval-augmented team. All LLM calls draw from one token budget.}
+\label{fig:arch}
+\end{figure*}
+
+Fig.~\ref{fig:arch} shows the architecture. Every system is a LangGraph state
+graph whose state holds the task, the shared budget, the retrieved examples,
+the current plan, code, test feedback and a log of candidate programs.
+
+\subsection{Agents}
+\textbf{Coder.} Given the problem, and optionally a plan, retrieved examples
+and test feedback on its previous attempt, the Coder returns one complete
+Python solution (max.\ 512 completion tokens). Each solution is immediately
+executed against the task's \emph{visible} tests in an isolated subprocess.
+
+\textbf{Planner.} Writes a numbered plan of at most six steps and lists edge
+cases, without code (max.\ 256 tokens).
+
+\textbf{Tester.} When the visible tests fail, the Tester reads the code and the
+traceback and writes a short diagnosis of the root cause and the required
+change (max.\ 200 tokens). The traceback and diagnosis are passed to the Coder.
+
+\textbf{Retriever.} Embeds the problem with all-MiniLM-L6-v2~\cite{reimers2019sbert}
+and returns the two most similar solved problems (cosine similarity $\geq 0.3$)
+from a FAISS inner-product index~\cite{johnson2019faiss}.
+
+\subsection{Compared systems}
+\begin{itemize}
+\item \textbf{Single}: Coder $\rightarrow$ test $\rightarrow$ Coder (self-repair from the raw error) $\rightarrow\dots$
+\item \textbf{PCT}: Planner $\rightarrow$ Coder $\rightarrow$ Tester $\rightarrow$ Coder $\rightarrow\dots$
+\item \textbf{PCT+RAG}: Retriever $\rightarrow$ Planner $\rightarrow$ Coder $\rightarrow$ Tester $\rightarrow\dots$
+\item \textbf{Router (ours)}: one cheap Coder attempt; if it fails the visible
+tests, the task is escalated to PCT+RAG, which also receives the failed
+attempt's error.
+\end{itemize}
+Each loop stops when the visible tests pass, the budget is spent, or after six
+coding rounds. The output is the first candidate that passed the visible tests,
+otherwise the last candidate.
+
+\subsection{Shared agent memory}
+The memory is seeded with the 170 solved problems of the MBPP train,
+validation and prompt splits, which are disjoint from every evaluated task.
+When PCT+RAG or the Router solves a task, as judged \emph{only} by visible
+tests, the problem and solution are written back, so later tasks can reuse
+the team's experience. Each system has its own memory, so experience never
+leaks between systems.
+
+\subsection{Equal token budget and budget replay}
+Every LLM call is charged to one per-task budget $B$, counting prompt and
+completion tokens as reported by the inference engine. A call may start only
+while tokens remain, so a system overshoots $B$ by at most one call. Because no
+system's decisions depend on $B$ before the budget is reached, a run at the
+maximum budget contains the exact trajectory for any smaller budget $b$: the
+answer at $b$ is the first visible-passing candidate whose generating call
+started before $b$ tokens were spent, otherwise the last such candidate. We
+therefore run once at $B=\MaxBudget$ and replay
+$b\in\{500,1000,1500,2000,3000,4000\}$.
+
+\section{Experimental Setup}
+\textbf{Benchmarks.} We use HumanEval~\cite{chen2021codex} and the sanitized
+MBPP test split~\cite{austin2021mbpp}. We sampled 40 tasks per benchmark
+uniformly at random (seed 42) and processed them in alternating order; within
+our CPU compute budget all four systems completed the first \NHE{} HumanEval
+and \NMBPP{} MBPP tasks, and we report results on these \NTasks{} paired
+tasks.
+
+\textbf{Visible vs.\ hidden tests.} Agents may run only \emph{visible} tests:
+the input--output examples in the HumanEval docstring (converted to asserts;
+examples inconsistent with the reference solution, a known dataset artefact,
+are dropped), or the single example assert that the MBPP prompt already shows.
+Tasks without examples receive a smoke test. pass@1 is computed on the
+official \emph{hidden} tests, which no agent ever sees.
+
+\textbf{Model and hardware.} All agents use Qwen2.5-Coder-1.5B-Instruct~\cite{hui2024qwencoder}
+(4-bit GGUF, llama.cpp) with greedy decoding, on a 4-core Intel Xeon CPU
+without a GPU. The code also supports any OpenAI-compatible API.
+
+\textbf{Metrics.} pass@1 on hidden tests; mean total tokens, LLM calls and
+LLM latency per task; escalation rate of the router; and an estimated API cost
+per 1{,}000 tasks at Gemini~2.0~Flash list prices (USD 0.10/0.40 per million
+input/output tokens). Paired differences are tested with the exact McNemar
+test~\cite{mcnemar1947}.
+
+\input{results_section}
+
+\section{Conclusion}
+\input{conclusion}

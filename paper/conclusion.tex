@@ -1,0 +1,18 @@
+We asked whether a role-specialised Planner--Coder--Tester team of LLM agents
+is worth its cost when it is compared fairly, at an equal token budget, with a
+single self-repairing agent. For a small open model running on a CPU, the
+answer was no: the team spent $2.2\times$ the tokens without improving
+pass@1, and retrieval-augmented memory made it both more expensive and less
+accurate. The cost-aware router, which escalates to the team only when the
+cheap attempt fails, removed most of this penalty, and it reached accuracy
+statistically indistinguishable from the single agent while using 57\% fewer
+tokens than always running the RAG team.
+
+Two practical lessons follow. First, multi-agent results should always be
+reported together with their token cost and compared with a budget-matched
+single-agent baseline. Second, a team should be deployed behind a router so
+that its cost is paid only on the tasks that need it. Future work will
+repeat the protocol with larger hosted models, where planning and retrieval
+may pay off; add generated edge-case tests to reduce visible-test
+overfitting; learn when to escalate; and extend the study to repository-level
+tasks such as SWE-bench Lite.

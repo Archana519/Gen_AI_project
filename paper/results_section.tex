@@ -1,0 +1,141 @@
+\section{Results and Discussion}
+
+\begin{table*}[t]
+\centering
+\caption{Main results at the maximum budget of \MaxBudget{} tokens per task
+(\NHE{} HumanEval + \NMBPP{} MBPP tasks, Qwen2.5-Coder-1.5B, CPU). Tokens,
+calls and LLM latency are means per task. Cost is the estimated API cost per
+1{,}000 tasks at Gemini 2.0 Flash prices.}
+\label{tab:main}
+\begin{tabular}{lccccccc}
+\toprule
+System & HumanEval & MBPP & Overall & Tokens & LLM calls & Latency (s) & Cost / 1k tasks (USD) \\
+ & pass@1 (\%) & pass@1 (\%) & pass@1 (\%) & & & & \\
+\midrule
+\csname @@input\endcsname table_main.tex
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Overall pass@1 (\%) when every system is limited to the same token budget (budget replay).}
+\label{tab:budget}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+System & 500 & 1000 & 1500 & 2000 & 3000 & 4000 \\
+\midrule
+\csname @@input\endcsname table_budget.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/budget_curves.pdf}
+\caption{pass@1 as a function of the per-task token budget. At every budget
+the single self-repairing agent is at least as accurate as the
+role-specialised team.}
+\label{fig:budget}
+\end{figure*}
+
+Table~\ref{tab:main} summarises the results on the \NTasks{} tasks that all
+four systems completed, and Table~\ref{tab:budget} and Fig.~\ref{fig:budget}
+show accuracy under equal budgets.
+
+\textbf{RQ1: Collaboration does not pay off at equal budget for a small model.}
+The single self-repairing agent reaches \AllSinglePass{}\% pass@1 with only
+\AllSingleTokens{} tokens per task. The Planner--Coder--Tester team reaches
+\AllMultiPass{}\% while spending \AllMultiTokens{} tokens, about $2.2\times$
+as many. The team ties the single agent on MBPP but loses on HumanEval
+(Table~\ref{tab:main}), and it is never better at any budget
+(Table~\ref{tab:budget}). The paired difference is not significant
+(McNemar $p=\PSingleVsMulti{}$, Table~\ref{tab:mcnemar}). In other words, the
+extra tokens spent on planning and diagnosis bought no accuracy. Two
+observations explain this. First, for this model most failures are
+capability failures rather than slips that feedback can fix: of the 14 tasks
+on which the single agent's first program failed the hidden tests, repair
+rescued only one. Second, the plan itself can mislead: the Coder follows a
+plan that is subtly wrong more faithfully than it would follow the
+specification alone, and the first-attempt accuracy of the team (60.9\%) is
+lower than that of the single agent (69.6\%).
+
+\textbf{RQ2: Retrieval-augmented memory hurts a small model.} Adding the
+FAISS memory lowered pass@1 further to \AllMultiRagPass{}\% while raising the
+cost to \AllMultiRagTokens{} tokens per task, since retrieved solutions inflate
+every Planner and Coder prompt (Fig.~\ref{fig:roles}). The drop from PCT
+is not significant ($p=\PMultiVsMultirag{}$), but no setting showed a benefit.
+With a 1.5B model, retrieved problems that are only superficially similar act
+as distractors: the Coder copies the structure of a retrieved solution
+instead of solving the new task. At small budgets the effect is severe: at
+500 tokens the retrieval context alone consumes most of the budget, and
+PCT+RAG solves only \AllMultiRagPassHalfk{}\% of the tasks.
+
+\textbf{RQ3: Cost-aware routing recovers most of the loss.} The router
+solved 78\% of the tasks with its first cheap attempt and escalated only
+\AllRouterEscalation{}\% of them to the team. It reaches \AllRouterPass{}\%
+pass@1, significantly better than always running the RAG team
+(\AllMultiRagPass{}\%, McNemar $p=\PMultiragVsRouter{}$) with 57\% fewer tokens
+(\AllRouterTokens{} vs.\ \AllMultiRagTokens{}). It is statistically
+indistinguishable from the single agent ($p=\PSingleVsRouter{}$; the two differ
+on a single task). However, escalation rescued only one of the ten escalated
+tasks, the same number that plain self-repair rescued. Hence, for this model, the
+router's value is that it \emph{limits the damage} of an expensive team rather
+than adding accuracy; it is the safe way to deploy a team whose benefit is
+uncertain.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/role_tokens.pdf}
+\caption{Mean tokens per task by agent role. The Coder dominates the cost
+in every system; retrieval roughly doubles the Coder's prompt.}
+\label{fig:roles}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cost_accuracy.pdf}
+\caption{Accuracy versus cost. The single agent and the router lie on the
+Pareto front; both multi-agent variants are dominated.}
+\label{fig:pareto}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Exact McNemar tests on paired outcomes. ``A only'' = tasks solved by
+the first system only.}
+\label{tab:mcnemar}
+\begin{tabular}{lccc}
+\toprule
+Comparison & A only & B only & $p$ \\
+\midrule
+\csname @@input\endcsname table_mcnemar.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Cost and latency.} Fig.~\ref{fig:pareto} places the systems in the
+cost--accuracy plane. At Gemini 2.0 Flash prices every system costs well
+under one US dollar per 1{,}000 tasks, so for cheap hosted models the
+dominant cost is latency rather than money. On our CPU the team needed
+\AllMultiRagLatency{}\,s of LLM time per task, against \AllSingleLatency{}\,s
+for the single agent. For larger, paid models the token ratios of
+Table~\ref{tab:main} translate directly into cost ratios.
+
+\textbf{Visible-test overfitting.} Between three and five tasks per system
+passed every visible test but failed the hidden tests, i.e.\ the systems
+stopped early on a program that matched the examples but not the
+specification. Stronger Testers that generate additional edge-case tests,
+as in AgentCoder~\cite{huang2023agentcoder}, are a natural remedy but cost
+further tokens.
+
+\textbf{Threats to validity.} (i) The study uses \NTasks{} tasks and one
+small model on CPU, so confidence intervals are wide; the conclusions may
+change for larger models, which follow plans and use retrieved context
+better. Our released harness supports any OpenAI-compatible model so that the
+same protocol can be repeated. (ii) Greedy decoding makes runs
+deterministic but hides sampling variance. (iii) Experience written to memory
+is judged only by visible tests, so incorrect solutions can enter the memory.
+(iv) SWE-bench-style repository tasks were outside the compute budget of
+this study.
