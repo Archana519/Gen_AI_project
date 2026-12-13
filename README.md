@@ -1,4 +1,4 @@
-# Is Collaboration Worth the Cost? A RAG-Augmented, Cost-Aware Planner–Coder–Tester Multi-Agent Framework for Code Generation
+# Is Collaboration Worth the Cost? A Retrieval-Augmented, Cost-Aware Planner–Coder–Tester Multi-Agent Framework for Code Generation under a Shared Configured Token Budget
 
 **Course-End Project: Generative AI (23ITE301), M.Tech (AI & Robotics), III Semester, CBIT**
 
@@ -7,7 +7,7 @@ A working LLM + RAG application in which three role-specialised agents
 Python code. They share a **FAISS vector memory** of solved problems (RAG). A
 **cost-aware router** calls the team only when a cheap single-agent attempt fails.
 
-All systems are compared under **equal token budgets** on **HumanEval** and
+All systems are compared under a **shared configured token budget** on **HumanEval** and
 **MBPP**. Everything runs on a **CPU-only laptop** with a local open model
 (Qwen2.5-Coder-1.5B-Instruct, GGUF, via llama.cpp). Any OpenAI-compatible API
 (Gemini, Groq, Ollama) can be used instead.
@@ -45,16 +45,18 @@ All systems are compared under **equal token budgets** on **HumanEval** and
 ```
 
 **Fair evaluation protocol**
-- *Equal budget:* every LLM call of every agent is charged to one per-task budget
-  (prompt + completion tokens). A system stops when the budget is spent.
+- *Shared configured budget:* every LLM call of every agent is charged to one per-task budget
+  (prompt + completion tokens). The budget is checked at the *start* of each call, so it is a
+  soft limit: the last call can overshoot it. In the reported run, 75 of 320 runs used more
+  than 4,000 tokens (max 5,361); all reported token numbers are actual consumption.
 - *Visible vs hidden tests:* agents only see the docstring examples (HumanEval)
   or the single example assert in the prompt (MBPP). pass@1 is scored on the
   **hidden official tests**, which no agent ever sees.
 - *No leakage:* the RAG memory is seeded from the MBPP train, validation and prompt
   splits, which are disjoint from every evaluated task.
 - *Budget replay:* every candidate program is logged with the token count at
-  which it was produced. One run at 4,000 tokens therefore gives exact results
-  for every smaller budget (500 … 4,000).
+  which it was produced. One run at 4,000 tokens therefore gives results
+  for every smaller configured budget (500 … 4,000).
 - *Statistics:* exact McNemar test on paired task outcomes.
 
 ## 3. Repository layout
@@ -114,32 +116,44 @@ python -m mascg.evaluate --backend openai --n 40 --budget 4000 --out results/gem
 
 **Build the paper**
 ```bash
-cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
-python ../scripts/build_docx.py
+python -m mascg.analyze --runs results/local --paper paper   # tables, macros, figures
+./scripts/build_paper.sh      # PDF (pdflatex + bibtex), DOCX (pandoc) and LaTeX ZIP
 ```
+Requires TeX Live (IEEEtran) and pandoc.
 
 ## 6. Results
 
 Qwen2.5-Coder-1.5B-Instruct (4-bit, CPU). The run covers 80 paired tasks (40 HumanEval + 40 MBPP),
 with a maximum budget of 4,000 tokens per task:
 
-| System | HumanEval | MBPP | Overall pass@1 | Mean tokens | LLM calls | Escalated |
-|---|---|---|---|---|---|---|
-| Single agent (self-repair) | 75.0 | 65.0 | **70.0** | **786** | 1.86 | – |
-| Planner–Coder–Tester | 60.0 | 57.5 | 58.8 | 1847 | 3.86 | – |
-| P-C-T + RAG memory | 50.0 | 42.5 | 46.2 | 2751 | 4.21 | – |
-| Cost-aware router (ours) | 75.0 | 62.5 | 68.8 | 1116 | 1.99 | 21.2% |
+| System | Passed / 80 | HumanEval | MBPP | Overall pass@1 | Mean tokens | LLM calls | LLM time (s) | Wall time (s) | Escalated |
+|---|---|---|---|---|---|---|---|---|---|
+| Single agent (self-repair) | 56 | 75.0 | 65.0 | **70.00** | **786.50** | 1.86 | 18.60 | 18.73 | – |
+| Planner–Coder–Tester (PCT) | 47 | 60.0 | 57.5 | 58.75 | 1847.15 | 3.86 | 42.17 | 42.30 | – |
+| PCT + RAG memory | 37 | 50.0 | 42.5 | 46.25 | 2751.03 | 4.21 | 55.63 | 56.42 | – |
+| Cost-aware router | 55 | 75.0 | 62.5 | 68.75 | 1116.10 | 1.99 | 25.59 | 25.71 | 21.25% |
+
+Exact McNemar tests (two-sided, α = 0.05):
+
+| Comparison | A only | B only | p |
+|---|---|---|---|
+| Single vs PCT | 15 | 6 | 0.078 (not significant) |
+| PCT vs PCT+RAG | 20 | 10 | 0.099 (not significant) |
+| Single vs Router | 1 | 0 | 1.000 (not significant) |
+| PCT+RAG vs Router | 3 | 21 | 0.00028 (significant) |
 
 **Findings.**
-- With a small model, the team does **not** beat a budget-matched single agent:
-  it uses 2.3× the tokens, and McNemar p = 0.078.
-- RAG memory hurts further (p = 0.099 vs. the team without it).
-- The router is significantly better than always running the RAG team
-  (p = 0.0003), with 59% fewer tokens, and ties the single agent (p = 1.0).
+- The single agent had the highest pass@1. The PCT team used 2.35× the tokens and
+  scored lower, but the difference is not statistically significant.
+- Adding RAG memory lowered pass@1 further (not significant vs. PCT).
+- The router reached 68.75%, close to the single agent, with 40% fewer tokens than PCT
+  and 59% fewer than PCT+RAG; it is significantly better than always running PCT+RAG.
+- Costs: all runs were local CPU inference (no API spend). The paper's API cost column is
+  a hypothetical estimate at Gemini 2.0 Flash list prices.
 
-The full analysis is in `results/local/summary.json` and in the paper. Run
-`./scripts/run_local.sh` to resume the remaining tasks (it continues where it
-stopped), then run `mascg.analyze` again.
+The full analysis is in `results/local/summary.json` and in the paper; all 320 runs
+(80 tasks × 4 systems) are in `results/local/runs.jsonl`. The runner is resumable: if a
+run is interrupted, `./scripts/run_local.sh` continues where it stopped.
 
 ![Budget curves](paper/figures/budget_curves.png)
 

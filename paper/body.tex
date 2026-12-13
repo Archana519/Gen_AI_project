@@ -17,16 +17,28 @@ more inference compute improves accuracy. A natural question follows:
 \emph{are multi-agent code generators better because of collaboration, or only
 because they spend more?} A single agent that repairs its own code from test
 feedback~\cite{chen2024selfdebug,shinn2023reflexion} is a strong and cheap
-competitor, but it is rarely compared with a team under the same budget.
+competitor, but it is rarely compared with a team on the same tasks and
+under the same token budget.
+
+\textbf{Problem statement.} Given a fixed per-task allowance of LLM tokens,
+does distributing the work across role-specialised agents, optionally
+supported by retrieved examples, produce more correct programs than spending
+the same allowance on a single agent that repairs its own code? We study three
+research questions: \emph{RQ1}, whether a Planner--Coder--Tester team
+outperforms a single self-repairing agent under a shared configured budget;
+\emph{RQ2}, whether a retrieval-augmented shared memory improves the team; and
+\emph{RQ3}, whether cost-aware routing can retain accuracy while reducing token
+consumption.
 
 This paper answers the question with a controlled experiment and turns the
 answer into a practical system. Our contributions are:
 \begin{enumerate}
-\item \textbf{Equal-budget evaluation.} We implement a single self-repairing
-agent and a Planner--Coder--Tester team in LangGraph and charge every LLM call
-of every agent to one shared per-task token budget. A \emph{budget-replay}
-protocol gives exact pass@1 for every budget from 500 to \MaxBudget{} tokens
-from a single run.
+\item \textbf{Budget-controlled evaluation.} We implement a single
+self-repairing agent and a Planner--Coder--Tester team in LangGraph and charge
+every LLM call of every agent to one shared per-task token budget. A
+\emph{budget-replay} protocol derives pass@1 for every configured budget from
+500 to \MaxBudget{} tokens from a single run, and we report how often the
+configured budget was exceeded.
 \item \textbf{RAG shared agent memory.} We add a FAISS~\cite{johnson2019faiss}
 vector memory of solved problems, seeded from data disjoint from the test sets
 and extended online with the team's own solutions, and measure its effect.
@@ -34,8 +46,12 @@ and extended online with the team's own solutions, and measure its effect.
 cheap single-agent solution first and escalates to the RAG-augmented team
 only when the visible tests fail, in the spirit of LLM cascades~\cite{chen2023frugalgpt,ong2024routellm}.
 \item \textbf{A fully local, reproducible application.} The whole system,
-including a Streamlit interface, runs on a 4-core CPU with a 1.5B-parameter
-open model and no API key; the code and raw logs are released.
+including a Streamlit interface that displays each agent's messages, token use
+and test results, runs on a 4-core CPU with a 1.5B-parameter open model and no
+API key; the code and raw logs of all 320 runs are released.
+\item \textbf{An honest negative result.} On \NTasks{} paired tasks the
+team did not outperform the single agent, retrieval did not help, and routing
+recovered accuracy close to the single agent at lower cost than the teams.
 \end{enumerate}
 
 \section{Related Work}
@@ -46,7 +62,8 @@ roles; AgentCoder~\cite{huang2023agentcoder} separates a programmer, a test
 designer and a test executor; MapCoder~\cite{islam2024mapcoder} chains
 retrieval, planning, coding and debugging agents. General frameworks such as
 AutoGen~\cite{wu2023autogen} and LangGraph make such pipelines easy to build.
-These works report accuracy, but not accuracy at a matched token budget.
+These works mainly report accuracy, and rarely accuracy at a matched token
+budget against a self-repairing single-agent baseline.
 
 \textbf{Single-agent self-repair.} Self-Debugging~\cite{chen2024selfdebug},
 Reflexion~\cite{shinn2023reflexion} and LDB~\cite{zhong2024ldb} let one model
@@ -81,7 +98,11 @@ the retrieval-augmented team. All LLM calls draw from one token budget.}
 
 Fig.~\ref{fig:arch} shows the architecture. Every system is a LangGraph state
 graph whose state holds the task, the shared budget, the retrieved examples,
-the current plan, code, test feedback and a log of candidate programs.
+the current plan, code, test feedback and a log of candidate programs. The
+rationale for role specialisation is that separating \emph{what} to build
+(Planner), \emph{how} to build it (Coder) and \emph{why} it fails (Tester)
+gives each LLM call a narrower objective; the cost is that each role re-reads
+the problem and the intermediate artefacts.
 
 \subsection{Agents}
 \textbf{Coder.} Given the problem, and optionally a plan, retrieved examples
@@ -109,8 +130,8 @@ from a FAISS inner-product index~\cite{johnson2019faiss}.
 tests, the task is escalated to PCT+RAG, which also receives the failed
 attempt's error.
 \end{itemize}
-Each loop stops when the visible tests pass, the budget is spent, or after six
-coding rounds. The output is the first candidate that passed the visible tests,
+Each loop stops when the visible tests pass, the configured budget is spent,
+or after six coding rounds. The output is the first candidate that passed the visible tests,
 otherwise the last candidate.
 
 \subsection{Shared agent memory}
@@ -121,22 +142,33 @@ tests, the problem and solution are written back, so later tasks can reuse
 the team's experience. Each system has its own memory, so experience never
 leaks between systems.
 
-\subsection{Equal token budget and budget replay}
-Every LLM call is charged to one per-task budget $B$, counting prompt and
-completion tokens as reported by the inference engine. A call may start only
-while tokens remain, so a system overshoots $B$ by at most one call. Because no
-system's decisions depend on $B$ before the budget is reached, a run at the
-maximum budget contains the exact trajectory for any smaller budget $b$: the
+\subsection{Shared configured token budget and budget replay}
+Every LLM call of every agent is charged to one per-task budget $B$, counting
+prompt and completion tokens as reported by the inference engine. The budget is
+enforced at the \emph{start} of each call: a call may start only while tokens
+remain, and each call's completion is capped (Coder 512, Planner 256, Tester
+200 tokens). The budget is therefore a soft limit; the final call may exceed
+$B$ by its prompt and completion length. In our runs no call started after
+$B$ had been reached, but the total consumption exceeded $B=\MaxBudget{}$ in
+\AllSingleOverBudgetN{}, \AllMultiOverBudgetN{}, \AllMultiRagOverBudgetN{}
+and \AllRouterOverBudgetN{} of the \NTasks{} tasks for Single, PCT, PCT+RAG
+and the Router, respectively, with a maximum of \AllRouterMaxTokens{} tokens.
+All reported token figures are actual consumption, including any overshoot.
+
+Because no system's decisions depend on $B$ before the budget is reached, a run
+at the largest budget contains the trajectory for any smaller budget $b$: the
 answer at $b$ is the first visible-passing candidate whose generating call
 started before $b$ tokens were spent, otherwise the last such candidate. We
-therefore run once at $B=\MaxBudget$ and replay
-$b\in\{500,1000,1500,2000,3000,4000\}$.
+therefore run once at $B=\MaxBudget{}$ and replay
+$b\in\{500,1000,1500,2000,3000,4000\}$; the replay applies the same
+start-of-call rule.
 
 \section{Experimental Setup}
 \textbf{Benchmarks.} We use HumanEval~\cite{chen2021codex} and the sanitized
 MBPP test split~\cite{austin2021mbpp}. We sampled 40 tasks per benchmark
-uniformly at random (seed 42); all four systems were run on every task,
-giving \NTasks{} paired tasks (\NHE{} HumanEval + \NMBPP{} MBPP).
+uniformly at random (seed 42). Every system was run once on every task,
+giving 80 tasks per system (\NHE{} HumanEval + \NMBPP{} MBPP) and 320
+paired runs in total.
 
 \textbf{Visible vs.\ hidden tests.} Agents may run only \emph{visible} tests:
 the input--output examples in the HumanEval docstring (converted to asserts;
@@ -146,14 +178,31 @@ Tasks without examples receive a smoke test. pass@1 is computed on the
 official \emph{hidden} tests, which no agent ever sees.
 
 \textbf{Model and hardware.} All agents use Qwen2.5-Coder-1.5B-Instruct~\cite{hui2024qwencoder}
-(4-bit GGUF, llama.cpp) with greedy decoding, on a 4-core Intel Xeon CPU
-without a GPU. The code also supports any OpenAI-compatible API.
+(Q4\_K\_M GGUF quantisation, llama-cpp-python 0.3, context 8{,}192 tokens)
+with greedy decoding (temperature 0), executed locally on a 4-core Intel Xeon
+CPU (2.1\,GHz) without a GPU. The memory uses all-MiniLM-L6-v2 embeddings
+and a FAISS flat inner-product index. Generated programs run in a separate
+Python subprocess with a timeout. The harness also supports any
+OpenAI-compatible API, but no hosted API was used in the reported experiments.
 
-\textbf{Metrics.} pass@1 on hidden tests; mean total tokens, LLM calls and
-LLM latency per task; escalation rate of the router; and an estimated API cost
-per 1{,}000 tasks at Gemini~2.0~Flash list prices (USD 0.10/0.40 per million
-input/output tokens). Paired differences are tested with the exact McNemar
-test~\cite{mcnemar1947}.
+\textbf{Reproducibility.} The task sample, prompts, per-call token counts,
+every candidate program and its visible and hidden test outcomes are logged
+in a JSONL file (320 records); all tables and figures in this paper are
+generated from that file by a single analysis script.
+
+\textbf{Metrics.} pass@1 on the hidden tests (one final program per task and
+system); mean total tokens (prompt + completion), mean LLM calls; mean
+\emph{LLM inference time} (time spent inside model calls) and mean
+\emph{wall-clock time} (including retrieval, graph orchestration and test
+execution) per task; and the router's escalation rate. The actual monetary
+cost of the experiments is limited to local CPU time, since no paid API was
+called. To indicate the relative cost if the same token streams were sent to a
+hosted model, we additionally report a \emph{hypothetical} API cost per
+1{,}000 tasks, computed from the measured prompt and completion tokens at
+Gemini~2.0~Flash list prices (USD 0.10/0.40 per million input/output tokens);
+this is an estimate, not a measured expenditure. Paired differences are
+tested with the two-sided exact McNemar test~\cite{mcnemar1947} at
+$\alpha=0.05$, without correction for multiple comparisons.
 
 \input{results_section}
 

@@ -21,8 +21,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 SYSTEMS = ["single", "multi", "multi_rag", "router"]
-LABEL = {"single": "Single agent (self-repair)", "multi": "Planner-Coder-Tester",
-         "multi_rag": "P-C-T + RAG memory", "router": "Cost-aware router (ours)"}
+LABEL = {"single": "Single agent (self-repair)", "multi": "Planner--Coder--Tester (PCT)",
+         "multi_rag": "PCT + RAG memory", "router": "Cost-aware router"}
 SHORT = {"single": "Single", "multi": "PCT", "multi_rag": "PCT+RAG", "router": "Router"}
 COLOR = {"single": "#4C72B0", "multi": "#DD8452", "multi_rag": "#55A868", "router": "#C44E52"}
 BUDGETS = [500, 1000, 1500, 2000, 3000, 4000]
@@ -89,6 +89,10 @@ def summarise(recs: list[dict], max_budget: int) -> dict:
             d["completion_tokens"] = sum(r["completion_tokens"] for r in x) / len(x)
             d["calls"] = sum(r["n_calls"] for r in x) / len(x)
             d["latency"] = sum(r["llm_seconds"] for r in x) / len(x)
+            d["wall"] = sum(r["wall_seconds"] for r in x) / len(x)
+            d["passed_n"] = sum(r["passed"] for r in x)
+            d["over_budget_n"] = sum(r["tokens"] > BUDGET_CFG for r in x)
+            d["max_tokens"] = max(r["tokens"] for r in x)
             lat = sorted(r["llm_seconds"] for r in x)
             d["p95_latency"] = lat[min(len(lat) - 1, int(0.95 * len(lat)))]
             d["first_try"] = 100 * sum(bool(r["candidates"]) and r["candidates"][0]["hidden_pass"]
@@ -106,6 +110,17 @@ def summarise(recs: list[dict], max_budget: int) -> dict:
     return out
 
 
+BUDGET_CFG = 4000  # overwritten from meta.json in main()
+
+
+def fmt_p(p: float) -> str:
+    """p-value for use inside math mode; very small values in scientific notation."""
+    if p < 0.001:
+        m, e = f"{p:.1e}".split("e")
+        return f"{m}\\times 10^{{{int(e)}}}"
+    return f"{p:.3f}"
+
+
 def tex_macros(summ: dict, tests: dict, meta: dict, n_tasks: dict) -> str:
     def key(s):  # LaTeX macro names cannot contain digits or underscores
         return "".join(w.capitalize() for w in s.replace("@", " ").replace("_", " ").split()
@@ -116,14 +131,16 @@ def tex_macros(summ: dict, tests: dict, meta: dict, n_tasks: dict) -> str:
              f"\\newcommand{{\\MaxBudget}}{{{meta.get('budget', '')}}}"]
     for gk, d in summ.items():
         g, s = gk.split("/")
-        for m in ("pass", "tokens", "calls", "latency", "escalation", "first_try"):
-            lines.append(f"\\newcommand{{\\{key(g)}{key(s)}{key(m)}}}{{{d[m]:.1f}}}")
+        for m in ("pass", "tokens", "calls", "latency", "wall", "escalation", "first_try"):
+            lines.append(f"\\newcommand{{\\{key(g)}{key(s)}{key(m)}}}{{{d[m]:.2f}}}")
+        for m in ("passed_n", "over_budget_n", "max_tokens"):
+            lines.append(f"\\newcommand{{\\{key(g)}{key(s)}{key(m)}}}{{{d[m]}}}")
         for b in BUDGETS:
             w = {500: "Half", 1000: "One", 1500: "OneHalf", 2000: "Two",
                  3000: "Three", 4000: "Four"}[b]
-            lines.append(f"\\newcommand{{\\{key(g)}{key(s)}Pass{w}k}}{{{d[f'pass@{b}']:.1f}}}")
+            lines.append(f"\\newcommand{{\\{key(g)}{key(s)}Pass{w}k}}{{{d[f'pass@{b}']:.2f}}}")
     for name, (n01, n10, p) in tests.items():
-        lines.append(f"\\newcommand{{\\P{key(name)}}}{{{p:.3f}}}")
+        lines.append(f"\\newcommand{{\\P{key(name)}}}{{{fmt_p(p)}}}")
     return "\n".join(lines) + "\n"
 
 
@@ -133,6 +150,8 @@ def main() -> None:
     ap.add_argument("--paper", default="paper")
     a = ap.parse_args()
     recs, meta = load(a.runs)
+    global BUDGET_CFG
+    BUDGET_CFG = int(meta.get("budget", BUDGET_CFG))
     maxb = meta.get("budget", 4000)
     figdir = os.path.join(a.paper, "figures")
     os.makedirs(figdir, exist_ok=True)
@@ -159,24 +178,24 @@ def main() -> None:
     rows = []
     for s in SYSTEMS:
         h, m, al = summ[f"HumanEval/{s}"], summ[f"MBPP/{s}"], summ[f"All/{s}"]
-        rows.append(f"{LABEL[s]} & {h['pass']:.1f} & {m['pass']:.1f} & {al['pass']:.1f} & "
-                    f"{al['tokens']:.0f} & {al['calls']:.2f} & {al['latency']:.1f} & "
+        rows.append(f"{LABEL[s]} & {h['pass']:.1f} & {m['pass']:.1f} & {al['pass']:.2f} & "
+                    f"{al['tokens']:.0f} & {al['calls']:.2f} & {al['latency']:.1f} & {al['wall']:.1f} & "
                     f"{al['cost1k_Gemini 2.0 Flash']:.3f} \\\\")
     open(os.path.join(a.paper, "table_main.tex"), "w").write("\n".join(rows) + "\n")
 
     rows = []
     for s in SYSTEMS:
         al = summ[f"All/{s}"]
-        rows.append(f"{LABEL[s]} & " + " & ".join(f"{al[f'pass@{b}']:.1f}" for b in BUDGETS)
+        rows.append(f"{LABEL[s]} & " + " & ".join(f"{al[f'pass@{b}']:.2f}" for b in BUDGETS)
                     + " \\\\")
     open(os.path.join(a.paper, "table_budget.tex"), "w").write("\n".join(rows) + "\n")
 
     rows = []
     for name, (n01, n10, p) in tests.items():
+        nm = {"single": "Single", "multi": "PCT", "multirag": "PCT+RAG", "router": "Router"}
         x, y = name.split(" vs ")
-        rows.append(f"{x.replace('multirag', 'PCT+RAG').replace('multi', 'PCT').title()} vs "
-                    f"{y.replace('multirag', 'PCT+RAG').replace('multi', 'PCT').title()} & "
-                    f"{n01} & {n10} & {p:.3f} \\\\")
+        rows.append(f"{nm[x]} vs {nm[y]} & "
+                    f"{n01} & {n10} & ${fmt_p(p)}$ \\\\")
     open(os.path.join(a.paper, "table_mcnemar.tex"), "w").write("\n".join(rows) + "\n")
 
     # --------------------------------------------------------------- figures
@@ -200,9 +219,10 @@ def main() -> None:
     for s in SYSTEMS:
         d = summ[f"All/{s}"]
         ax.scatter(d["tokens"], d["pass"], s=45, color=COLOR[s], label=SHORT[s], zorder=3)
+        off = {"single": (6, 3), "router": (6, -10), "multi": (6, 3), "multi_rag": (-10, 6)}[s]
         ax.annotate(SHORT[s], (d["tokens"], d["pass"]), textcoords="offset points",
-                    xytext=(5, -9), fontsize=7)
-    ax.set_xlabel("Mean tokens per task")
+                    xytext=off, fontsize=7, ha="right" if off[0] < 0 else "left")
+    ax.set_xlabel("Mean tokens per task (prompt + completion)")
     ax.set_ylabel("pass@1 (%)")
     ax.grid(alpha=.3)
     fig.tight_layout()
