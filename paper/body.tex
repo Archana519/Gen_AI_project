@@ -135,10 +135,8 @@ $b\in\{500,1000,1500,2000,3000,4000\}$.
 \section{Experimental Setup}
 \textbf{Benchmarks.} We use HumanEval~\cite{chen2021codex} and the sanitized
 MBPP test split~\cite{austin2021mbpp}. We sampled 40 tasks per benchmark
-uniformly at random (seed 42) and processed them in alternating order; within
-our CPU compute budget all four systems completed the first \NHE{} HumanEval
-and \NMBPP{} MBPP tasks, and we report results on these \NTasks{} paired
-tasks.
+uniformly at random (seed 42); all four systems were run on every task,
+giving \NTasks{} paired tasks (\NHE{} HumanEval + \NMBPP{} MBPP).
 
 \textbf{Visible vs.\ hidden tests.} Agents may run only \emph{visible} tests:
 the input--output examples in the HumanEval docstring (converted to asserts;

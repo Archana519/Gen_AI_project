@@ -40,26 +40,25 @@ role-specialised team.}
 \label{fig:budget}
 \end{figure*}
 
-Table~\ref{tab:main} summarises the results on the \NTasks{} tasks that all
-four systems completed, and Table~\ref{tab:budget} and Fig.~\ref{fig:budget}
+Table~\ref{tab:main} summarises the results on all \NTasks{} paired tasks, and Table~\ref{tab:budget} and Fig.~\ref{fig:budget}
 show accuracy under equal budgets.
 
 \textbf{RQ1: Collaboration does not pay off at equal budget for a small model.}
 The single self-repairing agent reaches \AllSinglePass{}\% pass@1 with only
 \AllSingleTokens{} tokens per task. The Planner--Coder--Tester team reaches
-\AllMultiPass{}\% while spending \AllMultiTokens{} tokens, about $2.2\times$
-as many. The team ties the single agent on MBPP but loses on HumanEval
+\AllMultiPass{}\% while spending \AllMultiTokens{} tokens, about $2.3\times$
+as many. The team loses to the single agent on both HumanEval and MBPP
 (Table~\ref{tab:main}), and it is never better at any budget
-(Table~\ref{tab:budget}). The paired difference is not significant
+(Table~\ref{tab:budget}). The paired difference is not significant at the 5\% level
 (McNemar $p=\PSingleVsMulti{}$, Table~\ref{tab:mcnemar}). In other words, the
 extra tokens spent on planning and diagnosis bought no accuracy. Two
 observations explain this. First, for this model most failures are
-capability failures rather than slips that feedback can fix: of the 14 tasks
+capability failures rather than slips that feedback can fix: of the 27 tasks
 on which the single agent's first program failed the hidden tests, repair
-rescued only one. Second, the plan itself can mislead: the Coder follows a
+rescued only three. Second, the plan itself can mislead: the Coder follows a
 plan that is subtly wrong more faithfully than it would follow the
-specification alone, and the first-attempt accuracy of the team (60.9\%) is
-lower than that of the single agent (69.6\%).
+specification alone, and the first-attempt accuracy of the team (57.5\%) is
+lower than that of the single agent (66.2\%).
 
 \textbf{RQ2: Retrieval-augmented memory hurts a small model.} Adding the
 FAISS memory lowered pass@1 further to \AllMultiRagPass{}\% while raising the
@@ -73,14 +72,14 @@ instead of solving the new task. At small budgets the effect is severe: at
 PCT+RAG solves only \AllMultiRagPassHalfk{}\% of the tasks.
 
 \textbf{RQ3: Cost-aware routing recovers most of the loss.} The router
-solved 78\% of the tasks with its first cheap attempt and escalated only
+solved 79\% of the tasks with its first cheap attempt and escalated only
 \AllRouterEscalation{}\% of them to the team. It reaches \AllRouterPass{}\%
 pass@1, significantly better than always running the RAG team
-(\AllMultiRagPass{}\%, McNemar $p=\PMultiragVsRouter{}$) with 57\% fewer tokens
+(\AllMultiRagPass{}\%, McNemar $p=\PMultiragVsRouter{}$) with 59\% fewer tokens
 (\AllRouterTokens{} vs.\ \AllMultiRagTokens{}). It is statistically
 indistinguishable from the single agent ($p=\PSingleVsRouter{}$; the two differ
-on a single task). However, escalation rescued only one of the ten escalated
-tasks, the same number that plain self-repair rescued. Hence, for this model, the
+on a single task). However, escalation rescued only two of the 17 escalated
+tasks, fewer than the three that plain self-repair rescued. Hence, for this model, the
 router's value is that it \emph{limits the damage} of an expensive team rather
 than adding accuracy; it is the safe way to deploy a team whose benefit is
 uncertain.

@@ -120,22 +120,22 @@ python ../scripts/build_docx.py
 
 ## 6. Results
 
-Qwen2.5-Coder-1.5B-Instruct (4-bit, CPU). The run covers 46 paired tasks (23 HumanEval + 23 MBPP),
+Qwen2.5-Coder-1.5B-Instruct (4-bit, CPU). The run covers 80 paired tasks (40 HumanEval + 40 MBPP),
 with a maximum budget of 4,000 tokens per task:
 
 | System | HumanEval | MBPP | Overall pass@1 | Mean tokens | LLM calls | Escalated |
 |---|---|---|---|---|---|---|
-| Single agent (self-repair) | 87.0 | 56.5 | **71.7** | **802** | 1.93 | – |
-| Planner–Coder–Tester | 69.6 | 56.5 | 63.0 | 1800 | 3.98 | – |
-| P-C-T + RAG memory | 52.2 | 47.8 | 50.0 | 2723 | 4.30 | – |
-| Cost-aware router (ours) | 87.0 | 52.2 | 69.6 | 1168 | 2.13 | 21.7% |
+| Single agent (self-repair) | 75.0 | 65.0 | **70.0** | **786** | 1.86 | – |
+| Planner–Coder–Tester | 60.0 | 57.5 | 58.8 | 1847 | 3.86 | – |
+| P-C-T + RAG memory | 50.0 | 42.5 | 46.2 | 2751 | 4.21 | – |
+| Cost-aware router (ours) | 75.0 | 62.5 | 68.8 | 1116 | 1.99 | 21.2% |
 
 **Findings.**
 - With a small model, the team does **not** beat a budget-matched single agent:
-  it uses 2.2× the tokens, and McNemar p = 0.42.
-- RAG memory hurts further.
+  it uses 2.3× the tokens, and McNemar p = 0.078.
+- RAG memory hurts further (p = 0.099 vs. the team without it).
 - The router is significantly better than always running the RAG team
-  (p = 0.012), with 57% fewer tokens.
+  (p = 0.0003), with 59% fewer tokens, and ties the single agent (p = 1.0).
 
 The full analysis is in `results/local/summary.json` and in the paper. Run
 `./scripts/run_local.sh` to resume the remaining tasks (it continues where it
