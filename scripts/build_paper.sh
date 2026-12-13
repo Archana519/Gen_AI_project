@@ -30,7 +30,9 @@ title = re.search(r"\\title\{(.*?)\}\n", s, re.S).group(1).replace("--", "\u2013
 names = re.findall(r"\\IEEEauthorblockN\{(.*?)\}", s)
 aff = "Department of Information Technology, Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad, India"
 emails = re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", s)
-authors = [n + (f" ({emails[i]})" if i < len(emails) else "") for i, n in enumerate(names)]
+rolls = re.findall(r"Roll No\.: *([0-9A-Za-z]+)", s)
+authors = [n + (f", Roll No. {rolls[i]}" if i < len(rolls) else "")
+           + (f" ({emails[i]})" if i < len(emails) else "") for i, n in enumerate(names)]
 open("_docx_meta.yaml", "w", encoding="utf-8").write(
     "title: " + json.dumps(title, ensure_ascii=False) + "\nauthor:\n"
     + "".join("  - " + json.dumps(a, ensure_ascii=False) + "\n" for a in authors)
