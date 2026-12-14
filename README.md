@@ -121,6 +121,8 @@ python -m mascg.analyze --runs results/local --paper paper   # tables, macros, f
 ```
 Requires TeX Live (IEEEtran) and pandoc.
 
+**Demo for presentations:** step-by-step guide, talking points and screenshot list in [docs/DEMO.md](docs/DEMO.md).
+
 ## 6. Results
 
 Qwen2.5-Coder-1.5B-Instruct (4-bit, CPU). The run covers 80 paired tasks (40 HumanEval + 40 MBPP),
@@ -167,6 +169,15 @@ run is interrupted, `./scripts/run_local.sh` continues where it stopped.
 - Subset of 40 HumanEval and 40 MBPP tasks with one small 1.5B model, because of CPU-only compute.
 - SWE-bench Lite and repository-level tasks need Docker-based evaluation; they are left as future work.
 - The shared memory learns only from tasks the agents believe they solved (visible tests), so wrong "experience" can be stored.
+
+## 9. Reproducibility checklist
+- [ ] Python dependencies installed from `requirements.txt`.
+- [ ] Model and datasets downloaded with `python scripts/download_model.py`.
+- [ ] Random seed 42; greedy decoding with temperature 0.
+- [ ] Shared configured token budget of 4000 per task.
+- [ ] Run the experiments: `./scripts/run_local.sh`.
+- [ ] Build the tables and figures: `python -m mascg.analyze --runs results/local --paper paper`.
+- [ ] Build the paper: `./scripts/build_paper.sh`.
 
 ## License
 MIT

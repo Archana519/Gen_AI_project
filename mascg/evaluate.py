@@ -18,7 +18,7 @@ import json
 import os
 import time
 
-from .agents import SYSTEMS, CodeTeam, hidden_pass
+from .agents import ABLATIONS, ALL_SYSTEMS, MEMORY_SYSTEMS, SYSTEMS, CodeTeam, hidden_pass
 from .data import load_humaneval, load_mbpp, memory_corpus, sample
 from .llm import LLM
 from .memory import SharedMemory
@@ -32,9 +32,11 @@ def main() -> None:
     ap.add_argument("--benchmarks", default="HumanEval,MBPP")
     ap.add_argument("--n", type=int, default=60, help="tasks per benchmark (0 = all)")
     ap.add_argument("--budget", type=int, default=6000, help="max total tokens per task")
-    ap.add_argument("--systems", default=",".join(SYSTEMS))
+    ap.add_argument("--systems", default=",".join(SYSTEMS),
+                    help="comma list from: " + ",".join(SYSTEMS + ABLATIONS))
     ap.add_argument("--out", default="results/local")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--limit", type=int, default=0, help="run only the first N interleaved tasks")
     ap.add_argument("--threads", type=int, default=None, help="CPU threads (local backend)")
     a = ap.parse_args()
 
@@ -54,12 +56,17 @@ def main() -> None:
     tasks = [t for group in zip(*per_bench) for t in group]
     for group in per_bench:
         tasks += group[min(map(len, per_bench)):]
+    if a.limit:
+        tasks = tasks[:a.limit]
 
     llm = LLM(a.backend, a.model, a.base_url, threads=a.threads)
     seed_mem = SharedMemory(memory_corpus())
     systems = a.systems.split(",")
+    bad = [s for s in systems if s not in ALL_SYSTEMS]
+    if bad:
+        ap.error(f"unknown systems {bad}; choose from {ALL_SYSTEMS}")
     # each system gets its own memory so experience never leaks between systems
-    teams = {s: CodeTeam(llm, seed_mem.fork() if s in ("multi_rag", "router") else None)
+    teams = {s: CodeTeam(llm, seed_mem.fork() if s in MEMORY_SYSTEMS else None)
              for s in systems}
     # replay experience already gathered in a resumed run
     if done:

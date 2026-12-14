@@ -1,0 +1,26 @@
+{
+ "rule": "Candidates = SWE-bench Lite test instances from psf/requests, pallets/flask, mwaskom/seaborn, pylint-dev/pylint, pytest-dev/pytest, sphinx-doc/sphinx whose gold patch edits exactly one file and has <= 30 lines. Within each repo, candidates are shuffled with random.Random(42) (after sorting by instance_id); repos are then taken round-robin in the listed order until 20 instances are chosen.",
+ "seed": 42,
+ "instance_ids": [
+  "psf__requests-2674",
+  "mwaskom__seaborn-3407",
+  "pylint-dev__pylint-7114",
+  "pytest-dev__pytest-5221",
+  "sphinx-doc__sphinx-8721",
+  "psf__requests-2148",
+  "mwaskom__seaborn-3190",
+  "pylint-dev__pylint-6506",
+  "pytest-dev__pytest-5692",
+  "sphinx-doc__sphinx-8506",
+  "psf__requests-2317",
+  "mwaskom__seaborn-2848",
+  "pylint-dev__pylint-7080",
+  "pytest-dev__pytest-7168",
+  "sphinx-doc__sphinx-8713",
+  "psf__requests-3362",
+  "mwaskom__seaborn-3010",
+  "pylint-dev__pylint-7993",
+  "pytest-dev__pytest-7220",
+  "sphinx-doc__sphinx-8435"
+ ]
+}

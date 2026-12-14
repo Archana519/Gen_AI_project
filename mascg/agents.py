@@ -24,6 +24,15 @@ from .memory import SharedMemory, format_examples
 from .sandbox import extract_code, run_tests
 
 SYSTEMS = ["single", "multi", "multi_rag", "router"]
+# ablation variants (not part of the four main systems)
+#   multi_noplan  Coder -> Tester -> Coder ...        (no Planner)
+#   multi_notest  Planner -> Coder -> Coder ...       (raw-error self-repair, no Tester)
+#   multi_rag_k1 / multi_rag_k3   multi_rag retrieving k=1 / k=3 examples
+ABLATIONS = ["multi_noplan", "multi_notest", "multi_rag_k1", "multi_rag_k3"]
+ALL_SYSTEMS = SYSTEMS + ABLATIONS
+RAG_K = {"multi_rag_k1": 1, "multi_rag_k3": 3}   # per-system override of CodeTeam.k
+# systems that use a memory (own fork) and write verified solutions back to it
+MEMORY_SYSTEMS = ("multi_rag", "multi_rag_k1", "multi_rag_k3", "router")
 
 CAP_PLAN, CAP_CODE, CAP_DIAG = 256, 512, 200   # max completion tokens per role
 MAX_ROUNDS = 6                                 # hard cap on generate/repair rounds
@@ -68,17 +77,17 @@ class CodeTeam:
     def __init__(self, llm: LLM, memory: SharedMemory | None = None,
                  learn: bool = True, k: int = 2):
         self.llm, self.memory, self.learn, self.k = llm, memory, learn, k
-        self.graphs = {s: self._build(s) for s in SYSTEMS}
+        self.graphs = {s: self._build(s) for s in ALL_SYSTEMS}
 
     # ------------------------------------------------------------------ nodes
     def _emit(self, s: State, role: str, content: str) -> list:
         return s.get("events", []) + [{"role": role, "content": content,
                                        "tokens": s["budget"].used.total}]
 
-    def retrieve(self, s: State) -> State:
+    def retrieve(self, s: State, k: int | None = None) -> State:
         if self.memory is None:
             return {}
-        hits = self.memory.search(s["task"].prompt, self.k)
+        hits = self.memory.search(s["task"].prompt, self.k if k is None else k)
         ex = format_examples(hits)
         names = ", ".join(f"{h['id']} ({h['score']:.2f})" for h in hits) or "none"
         return {"examples": ex, "events": self._emit(s, "Retriever", f"Retrieved: {names}")}
@@ -159,12 +168,25 @@ class CodeTeam:
             g.add_node("coder", self.code)
             g.set_entry_point("coder")
             g.add_conditional_edges("coder", self._after_code, {"done": END, "repair": "coder"})
-        elif system in ("multi", "multi_rag"):
+        elif system == "multi_noplan":
+            g.add_node("coder", self.code)
+            g.add_node("tester", self.diagnose)
+            g.set_entry_point("coder")
+            g.add_conditional_edges("coder", self._after_code, {"done": END, "repair": "tester"})
+            g.add_edge("tester", "coder")
+        elif system == "multi_notest":
+            g.add_node("planner", self.plan)
+            g.add_node("coder", self.code)
+            g.set_entry_point("planner")
+            g.add_edge("planner", "coder")
+            g.add_conditional_edges("coder", self._after_code, {"done": END, "repair": "coder"})
+        elif system in ("multi", "multi_rag", "multi_rag_k1", "multi_rag_k3"):
             g.add_node("planner", self.plan)
             g.add_node("coder", self.code)
             g.add_node("tester", self.diagnose)
-            if system == "multi_rag":
-                g.add_node("retriever", self.retrieve)
+            if system != "multi":
+                k = RAG_K.get(system)
+                g.add_node("retriever", lambda s, k=k: self.retrieve(s, k))
                 g.set_entry_point("retriever")
                 g.add_edge("retriever", "planner")
             else:
@@ -197,6 +219,8 @@ class CodeTeam:
               on_event: Callable[[dict], Any] | None = None) -> dict:
         b = Budget(budget)
         state: State = {"task": task, "budget": b, "rounds": 0, "candidates": [], "events": []}
+        if system == "multi_noplan":
+            state["plan"] = ""   # no Planner: only marks the Coder's role as "coder" in the logs
         seen = 0
         final = dict(state)
         for update in self.graphs[system].stream(state, {"recursion_limit": 60},
@@ -209,7 +233,7 @@ class CodeTeam:
         cands = final.get("candidates", [])
         answer = next((c for c in cands if c["visible_pass"]), cands[-1] if cands else None)
         if (self.learn and self.memory is not None and answer and answer["visible_pass"]
-                and system in ("multi_rag", "router")):
+                and system in MEMORY_SYSTEMS):
             self.memory.add([{"id": f"experience/{task.task_id}", "problem": task.prompt,
                               "solution": answer["code"], "source": "experience"}])
         return {"answer": answer["code"] if answer else "", "candidates": cands,
