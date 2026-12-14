@@ -1,0 +1,20 @@
+diff --git a/src/_pytest/python.py b/src/_pytest/python.py
+index e1bd62f..a3c211c 100644
+--- a/src/_pytest/python.py
++++ b/src/_pytest/python.py
+@@ -1494,7 +1494,14 @@ class Function(PyobjMixin, nodes.Item):
+         i = name.find("[")  # parametrization
+         if i != -1:
+             name = name[:i]
+-        return getattr(self.parent.obj, name)
++        try:
++            return getattr(self.parent.obj, name)
++        except AttributeError:
++            raise self.CollectError(
++                "AttributeError while accessing test function '{name}' in module '{module}'.\n"
++                "Hint: make sure the test function exists and is accessible."
++                .format(name=self.name, module=self.parent.obj.__module__)
++            )
+ 
+     @property
+     def _pyfuncitem(self):

@@ -1,0 +1,51 @@
+2026-12-14 16:28:17,868 - INFO - Environment image sweb.env.py.x86_64.042cc8c7538a70394bfed6:latest found for pylint-dev__pylint-6506
+Building instance image sweb.eval.x86_64.pylint-dev__pylint-6506:latest for pylint-dev__pylint-6506
+2026-12-14 16:28:46,537 - INFO - Creating container for pylint-dev__pylint-6506...
+2026-12-14 16:28:46,557 - INFO - Container for pylint-dev__pylint-6506 created: f1c5dce01c380bcf7c6134935c6d322586abbfb3d3479270c10a4b2fadc398e3
+2026-12-14 16:28:46,643 - INFO - Container for pylint-dev__pylint-6506 started: f1c5dce01c380bcf7c6134935c6d322586abbfb3d3479270c10a4b2fadc398e3
+2026-12-14 16:28:46,644 - INFO - Intermediate patch for pylint-dev__pylint-6506 written to logs/run_evaluation/gold_all/gold/pylint-dev__pylint-6506/patch.diff, now applying to container...
+2026-12-14 16:28:46,765 - INFO - >>>>> Applied Patch:
+Checking patch pylint/config/config_initialization.py...
+Applied patch pylint/config/config_initialization.py cleanly.
+
+2026-12-14 16:28:46,907 - INFO - Git diff before:
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a7..f688c4cf 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -81,8 +81,7 @@ def _config_initialization(
+             unrecognized_options.append(opt[1:])
+     if unrecognized_options:
+         msg = ", ".join(unrecognized_options)
+-        linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        linter._arg_parser.error(f"Unrecognized option found: {msg}")
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from
+2026-12-14 16:28:46,907 - INFO - Eval script for pylint-dev__pylint-6506 written to logs/run_evaluation/gold_all/gold/pylint-dev__pylint-6506/eval.sh; copying to container...
+2026-12-14 16:28:50,485 - INFO - Test runtime: 3.51 seconds
+2026-12-14 16:28:50,485 - INFO - Test output for pylint-dev__pylint-6506 written to logs/run_evaluation/gold_all/gold/pylint-dev__pylint-6506/test_output.txt
+2026-12-14 16:28:50,544 - INFO - Git diff after:
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a7..f688c4cf 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -81,8 +81,7 @@ def _config_initialization(
+             unrecognized_options.append(opt[1:])
+     if unrecognized_options:
+         msg = ", ".join(unrecognized_options)
+-        linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        linter._arg_parser.error(f"Unrecognized option found: {msg}")
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from
+2026-12-14 16:28:50,544 - INFO - Grading answer for pylint-dev__pylint-6506...
+2026-12-14 16:28:50,548 - INFO - report: {'pylint-dev__pylint-6506': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['tests/config/test_config.py::test_unknown_option_name', 'tests/config/test_config.py::test_unknown_short_option_name']}, 'PASS_TO_PASS': {'success': [], 'failure': ['tests/config/test_config.py::test_can_read_toml_env_variable', 'tests/config/test_config.py::test_unknown_message_id', 'tests/config/test_config.py::test_unknown_confidence', 'tests/config/test_config.py::test_unknown_yes_no', 'tests/config/test_config.py::test_unknown_py_version', 'tests/config/test_config.py::test_short_verbose']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pylint-dev__pylint-6506: resolved: False
+2026-12-14 16:28:50,548 - INFO - Attempting to stop container sweb.eval.pylint-dev__pylint-6506.gold_all...
+2026-12-14 16:29:05,720 - INFO - Attempting to remove container sweb.eval.pylint-dev__pylint-6506.gold_all...
+2026-12-14 16:29:05,767 - INFO - Container sweb.eval.pylint-dev__pylint-6506.gold_all removed.
+2026-12-14 16:29:05,767 - INFO - Attempting to remove image sweb.eval.x86_64.pylint-dev__pylint-6506:latest...
+2026-12-14 16:29:06,178 - INFO - Image sweb.eval.x86_64.pylint-dev__pylint-6506:latest removed.

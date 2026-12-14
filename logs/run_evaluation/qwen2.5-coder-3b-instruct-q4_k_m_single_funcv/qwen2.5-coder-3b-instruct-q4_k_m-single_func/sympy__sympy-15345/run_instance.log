@@ -1,0 +1,55 @@
+2026-12-14 20:32:01,618 - INFO - Environment image sweb.env.py.x86_64.c795f4b88616b8462021ed:latest found for sympy__sympy-15345
+Building instance image sweb.eval.x86_64.sympy__sympy-15345:latest for sympy__sympy-15345
+2026-12-14 20:33:46,083 - INFO - Creating container for sympy__sympy-15345...
+2026-12-14 20:33:46,122 - INFO - Container for sympy__sympy-15345 created: 9947922eb163fffe08ff6307797d219fe80bfcd1e92b516d03b0d64d6aa36190
+2026-12-14 20:33:46,271 - INFO - Container for sympy__sympy-15345 started: 9947922eb163fffe08ff6307797d219fe80bfcd1e92b516d03b0d64d6aa36190
+2026-12-14 20:33:46,271 - INFO - Intermediate patch for sympy__sympy-15345 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-15345/patch.diff, now applying to container...
+2026-12-14 20:33:46,425 - INFO - >>>>> Applied Patch:
+Checking patch sympy/parsing/mathematica.py...
+Applied patch sympy/parsing/mathematica.py cleanly.
+
+2026-12-14 20:33:46,704 - INFO - Git diff before:
+diff --git a/sympy/parsing/mathematica.py b/sympy/parsing/mathematica.py
+index 32dd300d2..3b622ed45 100644
+--- a/sympy/parsing/mathematica.py
++++ b/sympy/parsing/mathematica.py
+@@ -136,6 +136,12 @@ def _initialize_class(cls):
+         d = cls._compile_dictionary(cls.CORRESPONDENCES)
+         cls.TRANSLATIONS.update(d)
+ 
++        # add 'Max' to the whitelist
++        cls.TRANSLATIONS['Max'] = {}
++        cls.TRANSLATIONS['Max']['fs'] = 'Max'
++        cls.TRANSLATIONS['Max']['args'] = ['x', 'y']
++        cls.TRANSLATIONS['Max']['pat'] = re.compile(r'Max\((\*x|\*y|[^,]+),\s*(\*x|\*y|[^,]+)\)')
++
+     def __init__(self, additional_translations=None):
+         self.translations = {}
+2026-12-14 20:33:46,705 - INFO - Eval script for sympy__sympy-15345 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-15345/eval.sh; copying to container...
+2026-12-14 20:33:50,457 - INFO - Test runtime: 3.67 seconds
+2026-12-14 20:33:50,457 - INFO - Test output for sympy__sympy-15345 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-15345/test_output.txt
+2026-12-14 20:33:50,534 - INFO - Git diff after:
+diff --git a/sympy/parsing/mathematica.py b/sympy/parsing/mathematica.py
+index 32dd300d2..3b622ed45 100644
+--- a/sympy/parsing/mathematica.py
++++ b/sympy/parsing/mathematica.py
+@@ -136,6 +136,12 @@ def _initialize_class(cls):
+         d = cls._compile_dictionary(cls.CORRESPONDENCES)
+         cls.TRANSLATIONS.update(d)
+ 
++        # add 'Max' to the whitelist
++        cls.TRANSLATIONS['Max'] = {}
++        cls.TRANSLATIONS['Max']['fs'] = 'Max'
++        cls.TRANSLATIONS['Max']['args'] = ['x', 'y']
++        cls.TRANSLATIONS['Max']['pat'] = re.compile(r'Max\((\*x|\*y|[^,]+),\s*(\*x|\*y|[^,]+)\)')
++
+     def __init__(self, additional_translations=None):
+         self.translations = {}
+2026-12-14 20:33:50,534 - INFO - Grading answer for sympy__sympy-15345...
+2026-12-14 20:33:50,535 - INFO - report: {'sympy__sympy-15345': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_Function']}, 'PASS_TO_PASS': {'success': ['test_Integer', 'test_Rational', 'test_Pow', 'test_Mul', 'test_constants', 'test_containers', 'test_Integral', 'test_Derivative'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-15345: resolved: False
+2026-12-14 20:33:50,535 - INFO - Attempting to stop container sweb.eval.sympy__sympy-15345.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv...
+2026-12-14 20:34:05,710 - INFO - Attempting to remove container sweb.eval.sympy__sympy-15345.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv...
+2026-12-14 20:34:05,963 - INFO - Container sweb.eval.sympy__sympy-15345.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv removed.
+2026-12-14 20:34:05,963 - INFO - Attempting to remove image sweb.eval.x86_64.sympy__sympy-15345:latest...
+2026-12-14 20:34:07,363 - INFO - Image sweb.eval.x86_64.sympy__sympy-15345:latest removed.

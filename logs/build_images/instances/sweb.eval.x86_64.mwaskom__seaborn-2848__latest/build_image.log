@@ -1,0 +1,339 @@
+2026-12-14 20:13:46,051 - INFO - Building image sweb.eval.x86_64.mwaskom__seaborn-2848:latest
+Using dockerfile:
+FROM --platform=linux/x86_64 sweb.env.py.x86_64.a0efca7a0fe6719dbf65c2:latest
+
+COPY ./setup_repo.sh /root/
+RUN sed -i -e 's/\r$//' /root/setup_repo.sh
+RUN /bin/bash /root/setup_repo.sh
+
+WORKDIR /testbed/
+
+Adding (1) setup scripts to image build repo
+2026-12-14 20:13:46,051 - INFO - [SETUP SCRIPT] setup_repo.sh:
+#!/bin/bash
+set -euxo pipefail
+git clone -o origin  --single-branch https://github.com/mwaskom/seaborn /testbed
+chmod -R 777 /testbed
+cd /testbed
+git reset --hard 94621cef29f80282436d73e8d2c0aa76dab81273
+git remote remove origin
+TARGET_TIMESTAMP=$(git show -s --format=%ci 94621cef29f80282436d73e8d2c0aa76dab81273)
+git tag -l | while read tag; do TAG_COMMIT=$(git rev-list -n 1 "$tag"); TAG_TIME=$(git show -s --format=%ci "$TAG_COMMIT"); if [[ "$TAG_TIME" > "$TARGET_TIMESTAMP" ]]; then git tag -d "$tag"; fi; done
+git reflog expire --expire=now --all
+git gc --prune=now --aggressive
+AFTER_TIMESTAMP=$(date -d "$TARGET_TIMESTAMP + 1 second" '+%Y-%m-%d %H:%M:%S')
+COMMIT_COUNT=$(git log --oneline --all --since="$AFTER_TIMESTAMP" | wc -l)
+[ "$COMMIT_COUNT" -eq 0 ] || exit 1
+source /opt/miniconda3/bin/activate
+conda activate testbed
+echo "Current environment: $CONDA_DEFAULT_ENV"
+python -m pip install -e .[dev]
+git config --global user.email setup@swebench.config
+git config --global user.name SWE-bench
+git commit --allow-empty -am SWE-bench
+
+2026-12-14 20:13:46,059 - INFO - Building docker image sweb.eval.x86_64.mwaskom__seaborn-2848:latest in logs/build_images/instances/sweb.eval.x86_64.mwaskom__seaborn-2848__latest with platform linux/x86_64
+2026-12-14 20:13:46,064 - INFO - Step 1/5 : FROM --platform=linux/x86_64 sweb.env.py.x86_64.a0efca7a0fe6719dbf65c2:latest
+2026-12-14 20:13:46,065 - INFO - 
+2026-12-14 20:13:46,069 - INFO - ---> aabe939435e0
+2026-12-14 20:13:46,069 - INFO - Step 2/5 : COPY ./setup_repo.sh /root/
+2026-12-14 20:13:46,069 - INFO - 
+2026-12-14 20:13:50,574 - INFO - ---> e8c5c8479ad0
+2026-12-14 20:13:50,574 - INFO - Step 3/5 : RUN sed -i -e 's/\r$//' /root/setup_repo.sh
+2026-12-14 20:13:50,574 - INFO - 
+2026-12-14 20:13:50,609 - INFO - ---> Running in 76aab92877fb
+2026-12-14 20:13:55,367 - INFO - ---> Removed intermediate container 76aab92877fb
+2026-12-14 20:13:55,367 - INFO - ---> 2eef7491b7cb
+2026-12-14 20:13:55,367 - INFO - Step 4/5 : RUN /bin/bash /root/setup_repo.sh
+2026-12-14 20:13:55,367 - INFO - 
+2026-12-14 20:13:55,398 - INFO - ---> Running in ac511657a2d3
+2026-12-14 20:13:55,552 - INFO - + git clone -o origin --single-branch https://github.com/mwaskom/seaborn /testbed
+2026-12-14 20:13:55,555 - INFO - Cloning into '/testbed'...
+2026-12-14 20:13:57,772 - INFO - + chmod -R 777 /testbed
+2026-12-14 20:13:57,774 - INFO - + cd /testbed
+2026-12-14 20:13:57,775 - INFO - + git reset --hard 94621cef29f80282436d73e8d2c0aa76dab81273
+2026-12-14 20:13:57,804 - INFO - HEAD is now at 94621cef Fix PairGrid with hue passed in map method (#2847)
+2026-12-14 20:13:57,805 - INFO - + git remote remove origin
+2026-12-14 20:13:57,808 - INFO - ++ git show -s --format=%ci 94621cef29f80282436d73e8d2c0aa76dab81273
+2026-12-14 20:13:57,810 - INFO - + TARGET_TIMESTAMP='2022-06-11 14:04:50 -0400'
+2026-12-14 20:13:57,811 - INFO - + git tag -l
+2026-12-14 20:13:57,811 - INFO - + read tag
+2026-12-14 20:13:57,813 - INFO - ++ git rev-list -n 1 v0.1
+2026-12-14 20:13:57,814 - INFO - + TAG_COMMIT=27afe0120138b8e97e44608d46448c84dbf497ef
+2026-12-14 20:13:57,815 - INFO - ++ git show -s --format=%ci 27afe0120138b8e97e44608d46448c84dbf497ef
+2026-12-14 20:13:57,817 - INFO - + TAG_TIME='2013-10-28 15:56:51 -0700'
+2026-12-14 20:13:57,817 - INFO - + [[ 2013-10-28 15:56:51 -0700 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,817 - INFO - + read tag
+2026-12-14 20:13:57,817 - INFO - ++ git rev-list -n 1 v0.10.0
+2026-12-14 20:13:57,819 - INFO - + TAG_COMMIT=72d6c2ab8c2c538212eab50b3e32aea8d5a71caf
+2026-12-14 20:13:57,820 - INFO - ++ git show -s --format=%ci 72d6c2ab8c2c538212eab50b3e32aea8d5a71caf
+2026-12-14 20:13:57,821 - INFO - + TAG_TIME='2020-01-24 08:11:00 -0500'
+2026-12-14 20:13:57,822 - INFO - + [[ 2020-01-24 08:11:00 -0500 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,822 - INFO - + read tag
+2026-12-14 20:13:57,822 - INFO - ++ git rev-list -n 1 v0.10.0.rc0
+2026-12-14 20:13:57,824 - INFO - + TAG_COMMIT=7618fbd04b76f93fea5952339c1b374f42300dd1
+2026-12-14 20:13:57,824 - INFO - ++ git show -s --format=%ci 7618fbd04b76f93fea5952339c1b374f42300dd1
+2026-12-14 20:13:57,826 - INFO - + TAG_TIME='2020-01-22 16:07:21 -0500'
+2026-12-14 20:13:57,826 - INFO - + [[ 2020-01-22 16:07:21 -0500 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,826 - INFO - + read tag
+2026-12-14 20:13:57,827 - INFO - ++ git rev-list -n 1 v0.2.0
+2026-12-14 20:13:57,829 - INFO - + TAG_COMMIT=e569cb9cbb6eb49bddf1ef242d94f2cf4b0c85a5
+2026-12-14 20:13:57,829 - INFO - ++ git show -s --format=%ci e569cb9cbb6eb49bddf1ef242d94f2cf4b0c85a5
+2026-12-14 20:13:57,831 - INFO - + TAG_TIME='2013-12-23 11:50:05 -0800'
+2026-12-14 20:13:57,831 - INFO - + [[ 2013-12-23 11:50:05 -0800 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,831 - INFO - + read tag
+2026-12-14 20:13:57,832 - INFO - ++ git rev-list -n 1 v0.3.0
+2026-12-14 20:13:57,833 - INFO - + TAG_COMMIT=1187367d25c1c0245bd10508212d82cca513bb51
+2026-12-14 20:13:57,834 - INFO - ++ git show -s --format=%ci 1187367d25c1c0245bd10508212d82cca513bb51
+2026-12-14 20:13:57,835 - INFO - + TAG_TIME='2014-03-22 17:51:02 -0700'
+2026-12-14 20:13:57,836 - INFO - + [[ 2014-03-22 17:51:02 -0700 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,836 - INFO - + read tag
+2026-12-14 20:13:57,836 - INFO - ++ git rev-list -n 1 v0.3.1
+2026-12-14 20:13:57,838 - INFO - + TAG_COMMIT=b4af266604949b172737e02f359c311c09d6223b
+2026-12-14 20:13:57,838 - INFO - ++ git show -s --format=%ci b4af266604949b172737e02f359c311c09d6223b
+2026-12-14 20:13:57,840 - INFO - + TAG_TIME='2014-04-21 09:04:59 -0700'
+2026-12-14 20:13:57,840 - INFO - + [[ 2014-04-21 09:04:59 -0700 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,840 - INFO - + read tag
+2026-12-14 20:13:57,841 - INFO - ++ git rev-list -n 1 v0.4.0
+2026-12-14 20:13:57,842 - INFO - + TAG_COMMIT=0e4ceaf19da65be00ee812d1bc8b728f97ddf601
+2026-12-14 20:13:57,843 - INFO - ++ git show -s --format=%ci 0e4ceaf19da65be00ee812d1bc8b728f97ddf601
+2026-12-14 20:13:57,845 - INFO - + TAG_TIME='2014-09-02 21:35:08 -0700'
+2026-12-14 20:13:57,846 - INFO - + [[ 2014-09-02 21:35:08 -0700 > 2022-06-11 14:04:50 -0400 ]]
++ read tag
+2026-12-14 20:13:57,847 - INFO - ++ git rev-list -n 1 v0.5.0
+2026-12-14 20:13:57,847 - INFO - + TAG_COMMIT=c4656289d1a9d34a8dc81edbaf497092b07f7056
+2026-12-14 20:13:57,848 - INFO - ++ git show -s --format=%ci c4656289d1a9d34a8dc81edbaf497092b07f7056
+2026-12-14 20:13:57,849 - INFO - + TAG_TIME='2014-11-14 10:34:01 -0800'
+2026-12-14 20:13:57,849 - INFO - + [[ 2014-11-14 10:34:01 -0800 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,850 - INFO - + read tag
+2026-12-14 20:13:57,850 - INFO - ++ git rev-list -n 1 v0.5.1
+2026-12-14 20:13:57,852 - INFO - + TAG_COMMIT=eb9cdb7c57636eb335f07aa4dade0155400f8fca
+2026-12-14 20:13:57,852 - INFO - ++ git show -s --format=%ci eb9cdb7c57636eb335f07aa4dade0155400f8fca
+2026-12-14 20:13:57,854 - INFO - + TAG_TIME='2014-11-22 12:51:34 -0800'
+2026-12-14 20:13:57,854 - INFO - + [[ 2014-11-22 12:51:34 -0800 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,854 - INFO - + read tag
+2026-12-14 20:13:57,855 - INFO - ++ git rev-list -n 1 v0.6.0
+2026-12-14 20:13:57,856 - INFO - + TAG_COMMIT=9664247bbe209dee807d3dff5b8c259236e5a66b
+2026-12-14 20:13:57,857 - INFO - ++ git show -s --format=%ci 9664247bbe209dee807d3dff5b8c259236e5a66b
+2026-12-14 20:13:57,858 - INFO - + TAG_TIME='2015-06-29 07:51:08 -0700'
+2026-12-14 20:13:57,859 - INFO - + [[ 2015-06-29 07:51:08 -0700 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,859 - INFO - + read tag
+2026-12-14 20:13:57,859 - INFO - ++ git rev-list -n 1 v0.7.0
+2026-12-14 20:13:57,861 - INFO - + TAG_COMMIT=22a886b3563de4d9080ae21244bc5325a6fdf16a
+2026-12-14 20:13:57,861 - INFO - ++ git show -s --format=%ci 22a886b3563de4d9080ae21244bc5325a6fdf16a
+2026-12-14 20:13:57,863 - INFO - + TAG_TIME='2016-01-24 19:54:14 -0800'
++ [[ 2016-01-24 19:54:14 -0800 > 2022-06-11 14:04:50 -0400 ]]
++ read tag
+2026-12-14 20:13:57,864 - INFO - ++ git rev-list -n 1 v0.7.1
+2026-12-14 20:13:57,865 - INFO - + TAG_COMMIT=b618cc745060b18f55e3d7140c64535fe0c70c4c
+2026-12-14 20:13:57,866 - INFO - ++ git show -s --format=%ci b618cc745060b18f55e3d7140c64535fe0c70c4c
+2026-12-14 20:13:57,868 - INFO - + TAG_TIME='2016-06-04 19:22:35 -0700'
+2026-12-14 20:13:57,868 - INFO - + [[ 2016-06-04 19:22:35 -0700 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,868 - INFO - + read tag
+2026-12-14 20:13:57,869 - INFO - ++ git rev-list -n 1 v0.8.0
+2026-12-14 20:13:57,870 - INFO - + TAG_COMMIT=9a7d8367d54b3f1197320aaa0654a5b38df465aa
+2026-12-14 20:13:57,871 - INFO - ++ git show -s --format=%ci 9a7d8367d54b3f1197320aaa0654a5b38df465aa
+2026-12-14 20:13:57,873 - INFO - + TAG_TIME='2017-07-08 18:40:57 -0400'
++ [[ 2017-07-08 18:40:57 -0400 > 2022-06-11 14:04:50 -0400 ]]
++ read tag
+2026-12-14 20:13:57,873 - INFO - ++ git rev-list -n 1 v0.8.1
+2026-12-14 20:13:57,875 - INFO - + TAG_COMMIT=9aba35ced1a9ad9c9c66006d623d9f93d76f7796
+2026-12-14 20:13:57,876 - INFO - ++ git show -s --format=%ci 9aba35ced1a9ad9c9c66006d623d9f93d76f7796
+2026-12-14 20:13:57,877 - INFO - + TAG_TIME='2017-09-03 12:21:28 -0400'
+2026-12-14 20:13:57,877 - INFO - + [[ 2017-09-03 12:21:28 -0400 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,877 - INFO - + read tag
+2026-12-14 20:13:57,877 - INFO - ++ git rev-list -n 1 v0.9.0
+2026-12-14 20:13:57,879 - INFO - + TAG_COMMIT=3eb463a2cd32db196b6e71d1f72d64057804ed76
+2026-12-14 20:13:57,880 - INFO - ++ git show -s --format=%ci 3eb463a2cd32db196b6e71d1f72d64057804ed76
+2026-12-14 20:13:57,881 - INFO - + TAG_TIME='2018-07-16 16:26:23 -0400'
+2026-12-14 20:13:57,881 - INFO - + [[ 2018-07-16 16:26:23 -0400 > 2022-06-11 14:04:50 -0400 ]]
+2026-12-14 20:13:57,882 - INFO - + read tag
+2026-12-14 20:13:57,882 - INFO - + git reflog expire --expire=now --all
+2026-12-14 20:13:57,884 - INFO - + git gc --prune=now --aggressive
+2026-12-14 20:14:24,439 - INFO - ++ date -d '2022-06-11 14:04:50 -0400 + 1 second' '+%Y-%m-%d %H:%M:%S'
+2026-12-14 20:14:24,440 - INFO - + AFTER_TIMESTAMP='2022-06-11 18:04:51'
+2026-12-14 20:14:24,449 - INFO - ++ wc -l
+++ git log --oneline --all '--since=2022-06-11 18:04:51'
+2026-12-14 20:14:24,449 - INFO - + COMMIT_COUNT=0
++ '[' 0 -eq 0 ']'
++ source /opt/miniconda3/bin/activate
+++ _CONDA_ROOT=/opt/miniconda3
+++ . /opt/miniconda3/etc/profile.d/conda.sh
++++ export CONDA_EXE=/opt/miniconda3/bin/conda
++++ CONDA_EXE=/opt/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ '[' -z '' ']'
++++ export CONDA_SHLVL=0
++++ CONDA_SHLVL=0
++++ '[' -n '' ']'
+2026-12-14 20:14:24,455 - INFO - +++++ dirname /opt/miniconda3/bin/conda
+2026-12-14 20:14:24,456 - INFO - ++++ dirname /opt/miniconda3/bin
+2026-12-14 20:14:24,457 - INFO - +++ PATH=/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export PATH
+2026-12-14 20:14:24,457 - INFO - +++ '[' -z '' ']'
+2026-12-14 20:14:24,457 - INFO - +++ PS1=
+++ conda activate
+++ local cmd=activate
+++ case "$cmd" in
+++ __conda_activate activate
+++ '[' -n '' ']'
+++ local ask_conda
+2026-12-14 20:14:24,458 - INFO - +++ PS1=
++++ __conda_exe shell.posix activate
+2026-12-14 20:14:24,463 - INFO - +++ /opt/miniconda3/bin/conda shell.posix activate
+2026-12-14 20:14:24,559 - INFO - ++ ask_conda='PS1='\''(base) '\''
+export PATH='\''/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+2026-12-14 20:14:24,559 - INFO - ++ eval 'PS1='\''(base) '\''
+export PATH='\''/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+2026-12-14 20:14:24,559 - INFO - +++ PS1='(base) '
+2026-12-14 20:14:24,559 - INFO - +++ export PATH=/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ PATH=/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export CONDA_PREFIX=/opt/miniconda3
++++ CONDA_PREFIX=/opt/miniconda3
++++ export CONDA_SHLVL=1
++++ CONDA_SHLVL=1
++++ export CONDA_DEFAULT_ENV=base
++++ CONDA_DEFAULT_ENV=base
++++ export 'CONDA_PROMPT_MODIFIER=(base) '
++++ CONDA_PROMPT_MODIFIER='(base) '
++++ export CONDA_EXE=/opt/miniconda3/bin/conda
++++ CONDA_EXE=/opt/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+++ __conda_hashr
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
++ conda activate testbed
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate testbed
++ '[' -n '' ']'
++ local ask_conda
+2026-12-14 20:14:24,559 - INFO - ++ PS1='(base) '
+2026-12-14 20:14:24,559 - INFO - ++ __conda_exe shell.posix activate testbed
+2026-12-14 20:14:24,559 - INFO - ++ /opt/miniconda3/bin/conda shell.posix activate testbed
+2026-12-14 20:14:24,647 - INFO - + ask_conda='PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3/envs/testbed'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''testbed'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\''
+export CONDA_PREFIX_1='\''/opt/miniconda3'\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+2026-12-14 20:14:24,647 - INFO - + eval 'PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3/envs/testbed'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''testbed'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\''
+export CONDA_PREFIX_1='\''/opt/miniconda3'\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+2026-12-14 20:14:24,647 - INFO - ++ PS1='(testbed) '
+2026-12-14 20:14:24,647 - INFO - ++ export PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ export CONDA_PREFIX=/opt/miniconda3/envs/testbed
+++ CONDA_PREFIX=/opt/miniconda3/envs/testbed
+++ export CONDA_SHLVL=2
+++ CONDA_SHLVL=2
+++ export CONDA_DEFAULT_ENV=testbed
+++ CONDA_DEFAULT_ENV=testbed
+++ export 'CONDA_PROMPT_MODIFIER=(testbed) '
+++ CONDA_PROMPT_MODIFIER='(testbed) '
+++ export CONDA_PREFIX_1=/opt/miniconda3
+++ CONDA_PREFIX_1=/opt/miniconda3
+++ export CONDA_EXE=/opt/miniconda3/bin/conda
+++ CONDA_EXE=/opt/miniconda3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ echo 'Current environment: testbed'
+2026-12-14 20:14:24,647 - INFO - Current environment: testbed
+2026-12-14 20:14:24,648 - INFO - + python -m pip install -e '.[dev]'
+2026-12-14 20:14:24,853 - INFO - Obtaining file:///testbed
+2026-12-14 20:14:24,856 - INFO - Installing build dependencies: started
+2026-12-14 20:14:25,633 - INFO - Installing build dependencies: finished with status 'done'
+2026-12-14 20:14:25,634 - INFO - Checking if build backend supports build_editable: started
+2026-12-14 20:14:25,813 - INFO - Checking if build backend supports build_editable: finished with status 'done'
+2026-12-14 20:14:25,816 - INFO - Getting requirements to build editable: started
+2026-12-14 20:14:25,964 - INFO - Getting requirements to build editable: finished with status 'done'
+2026-12-14 20:14:25,965 - INFO - Preparing editable metadata (pyproject.toml): started
+2026-12-14 20:14:26,104 - INFO - Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-14 20:14:26,110 - INFO - Requirement already satisfied: numpy>=1.17 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from seaborn==0.12.0.dev0) (1.25.2)
+2026-12-14 20:14:26,110 - INFO - Requirement already satisfied: pandas>=0.25 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from seaborn==0.12.0.dev0) (2.0.0)
+2026-12-14 20:14:26,111 - INFO - Requirement already satisfied: matplotlib>=3.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from seaborn==0.12.0.dev0) (3.7.2)
+2026-12-14 20:14:26,111 - INFO - WARNING: seaborn 0.12.0.dev0 does not provide the extra 'dev'
+2026-12-14 20:14:26,113 - INFO - Requirement already satisfied: contourpy>=1.0.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (1.1.0)
+2026-12-14 20:14:26,113 - INFO - Requirement already satisfied: cycler>=0.10 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (0.11.0)
+2026-12-14 20:14:26,114 - INFO - Requirement already satisfied: fonttools>=4.22.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (4.42.1)
+2026-12-14 20:14:26,114 - INFO - Requirement already satisfied: kiwisolver>=1.0.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (1.4.5)
+2026-12-14 20:14:26,115 - INFO - Requirement already satisfied: packaging>=20.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (23.1)
+2026-12-14 20:14:26,115 - INFO - Requirement already satisfied: pillow>=6.2.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (10.0.0)
+2026-12-14 20:14:26,116 - INFO - Requirement already satisfied: pyparsing<3.1,>=2.3.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (3.0.9)
+2026-12-14 20:14:26,117 - INFO - Requirement already satisfied: python-dateutil>=2.7 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (2.8.2)
+2026-12-14 20:14:26,117 - INFO - Requirement already satisfied: importlib-resources>=3.2.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib>=3.1->seaborn==0.12.0.dev0) (6.0.1)
+2026-12-14 20:14:26,129 - INFO - Requirement already satisfied: zipp>=3.1.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from importlib-resources>=3.2.0->matplotlib>=3.1->seaborn==0.12.0.dev0) (3.16.2)
+2026-12-14 20:14:26,143 - INFO - Requirement already satisfied: pytz>=2020.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from pandas>=0.25->seaborn==0.12.0.dev0) (2023.3.post1)
+2026-12-14 20:14:26,144 - INFO - Requirement already satisfied: tzdata>=2022.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from pandas>=0.25->seaborn==0.12.0.dev0) (2023.1)
+2026-12-14 20:14:26,147 - INFO - Requirement already satisfied: six>=1.5 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from python-dateutil>=2.7->matplotlib>=3.1->seaborn==0.12.0.dev0) (1.16.0)
+2026-12-14 20:14:26,152 - INFO - Building wheels for collected packages: seaborn
+2026-12-14 20:14:26,153 - INFO - Building editable for seaborn (pyproject.toml): started
+2026-12-14 20:14:26,344 - INFO - Building editable for seaborn (pyproject.toml): finished with status 'done'
+2026-12-14 20:14:26,345 - INFO - Created wheel for seaborn: filename=seaborn-0.12.0.dev0-0.editable-py3-none-any.whl size=4852 sha256=afeaf13a3d04e6011be9c7c6fe8e046df1db0bc3406b43fb15e0b6694548abbc
+2026-12-14 20:14:26,346 - INFO - Stored in directory: /tmp/pip-ephem-wheel-cache-owu4ysx4/wheels/7d/66/67/70d1ee2124ccf21d601c352e25cdca10f611f7c8b3f9ffb9e4
+2026-12-14 20:14:26,349 - INFO - Successfully built seaborn
+2026-12-14 20:14:26,365 - INFO - Installing collected packages: seaborn
+2026-12-14 20:14:26,390 - INFO - Successfully installed seaborn-0.12.0.dev0
+2026-12-14 20:14:26,391 - INFO - WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+2026-12-14 20:14:26,829 - INFO - + git config --global user.email setup@swebench.config
+2026-12-14 20:14:26,831 - INFO - + git config --global user.name SWE-bench
+2026-12-14 20:14:26,833 - INFO - + git commit --allow-empty -am SWE-bench
+2026-12-14 20:14:26,853 - INFO - [master 33396c6] SWE-bench
+2026-12-14 20:14:31,727 - INFO - ---> Removed intermediate container ac511657a2d3
+2026-12-14 20:14:31,727 - INFO - ---> 749ed1881ee7
+2026-12-14 20:14:31,727 - INFO - Step 5/5 : WORKDIR /testbed/
+2026-12-14 20:14:31,727 - INFO - 
+2026-12-14 20:14:31,792 - INFO - ---> Running in faee41af7cfc
+2026-12-14 20:14:35,872 - INFO - ---> Removed intermediate container faee41af7cfc
+2026-12-14 20:14:35,872 - INFO - ---> 44e478784d49
+2026-12-14 20:14:35,887 - INFO - Successfully built 44e478784d49
+2026-12-14 20:14:35,893 - INFO - Successfully tagged sweb.eval.x86_64.mwaskom__seaborn-2848:latest
+2026-12-14 20:14:35,893 - INFO - Image built successfully!

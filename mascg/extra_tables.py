@@ -153,6 +153,17 @@ def main():
                 f"\\newcommand{{\\Swe{MAC[s]}Tokens}}{{{tok:.0f}}}",
                 f"\\newcommand{{\\Swe{MAC[s]}Over}}{{{sum(x['tokens'] > 8000 for x in lg)}}}"]
     open(os.path.join(a.paper, "table_swe.tex"), "w").write("\n".join(rows) + "\n")
+    # ---- validated subset (every gold patch resolves), function-level edits, 3B single agent
+    vids = json.load(open("data/swe_subset_validated.json"))["instance_ids"]
+    lg = [json.loads(l) for l in open(f"results/swe/{SWE_MODEL}/single_func/log.jsonl")]
+    lg = [x for x in lg if x["instance_id"] in vids]
+    res = resolved(f"{SWE_MODEL}_single_funcv")
+    mac += [f"\\newcommand{{\\NSweV}}{{{len(vids)}}}",
+            f"\\newcommand{{\\SweVRuns}}{{{len(lg)}}}",
+            f"\\newcommand{{\\SweVEvaluated}}{{{len(res)}}}",
+            f"\\newcommand{{\\SweVResolved}}{{{sum(res.get(i, False) for i in vids)}}}",
+            f"\\newcommand{{\\SweVApplied}}{{{sum(bool(x['applied'] and x['compiled']) for x in lg)}}}",
+            f"\\newcommand{{\\SweVTokens}}{{{mean([x['tokens'] for x in lg]):.0f}}}"]
     open(os.path.join(a.paper, "extra_macros.tex"), "w").write("\n".join(mac) + "\n")
     print("\n".join(mac))
 

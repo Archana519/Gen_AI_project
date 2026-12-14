@@ -1,0 +1,79 @@
+2026-12-14 16:43:48,665 - INFO - Environment image sweb.env.py.x86_64.5d1fda9d55d65d8a4e5bdb:latest found for pytest-dev__pytest-7220
+Building instance image sweb.eval.x86_64.pytest-dev__pytest-7220:latest for pytest-dev__pytest-7220
+2026-12-14 16:44:25,326 - INFO - Creating container for pytest-dev__pytest-7220...
+2026-12-14 16:44:25,342 - INFO - Container for pytest-dev__pytest-7220 created: 26b9f30d2d02fa963a4faebcf3a39b1d63184bc4741f342085cca37b43b4ffda
+2026-12-14 16:44:25,428 - INFO - Container for pytest-dev__pytest-7220 started: 26b9f30d2d02fa963a4faebcf3a39b1d63184bc4741f342085cca37b43b4ffda
+2026-12-14 16:44:25,429 - INFO - Intermediate patch for pytest-dev__pytest-7220 written to logs/run_evaluation/gold_all/gold/pytest-dev__pytest-7220/patch.diff, now applying to container...
+2026-12-14 16:44:25,553 - INFO - >>>>> Applied Patch:
+Checking patch src/_pytest/nodes.py...
+Applied patch src/_pytest/nodes.py cleanly.
+
+2026-12-14 16:44:25,630 - INFO - Git diff before:
+diff --git a/src/_pytest/nodes.py b/src/_pytest/nodes.py
+index 4a79bc861..7a8c28cd4 100644
+--- a/src/_pytest/nodes.py
++++ b/src/_pytest/nodes.py
+@@ -29,6 +29,7 @@ from _pytest.mark.structures import Mark
+ from _pytest.mark.structures import MarkDecorator
+ from _pytest.mark.structures import NodeKeywords
+ from _pytest.outcomes import fail
++from _pytest.pathlib import Path
+ from _pytest.store import Store
+ 
+ if TYPE_CHECKING:
+@@ -361,9 +362,14 @@ class Node(metaclass=NodeMeta):
+         else:
+             truncate_locals = True
+ 
++        # excinfo.getrepr() formats paths relative to the CWD if `abspath` is False.
++        # It is possible for a fixture/test to change the CWD while this code runs, which
++        # would then result in the user seeing confusing paths in the failure message.
++        # To fix this, if the CWD changed, always display the full absolute path.
++        # It will be better to just always display paths relative to invocation_dir, but
++        # this requires a lot of plumbing (#6428).
+         try:
+-            os.getcwd()
+-            abspath = False
++            abspath = Path(os.getcwd()) != Path(self.config.invocation_dir)
+         except OSError:
+             abspath = True
+2026-12-14 16:44:25,630 - INFO - Eval script for pytest-dev__pytest-7220 written to logs/run_evaluation/gold_all/gold/pytest-dev__pytest-7220/eval.sh; copying to container...
+2026-12-14 16:44:28,495 - INFO - Test runtime: 2.81 seconds
+2026-12-14 16:44:28,495 - INFO - Test output for pytest-dev__pytest-7220 written to logs/run_evaluation/gold_all/gold/pytest-dev__pytest-7220/test_output.txt
+2026-12-14 16:44:28,551 - INFO - Git diff after:
+diff --git a/src/_pytest/nodes.py b/src/_pytest/nodes.py
+index 4a79bc861..7a8c28cd4 100644
+--- a/src/_pytest/nodes.py
++++ b/src/_pytest/nodes.py
+@@ -29,6 +29,7 @@ from _pytest.mark.structures import Mark
+ from _pytest.mark.structures import MarkDecorator
+ from _pytest.mark.structures import NodeKeywords
+ from _pytest.outcomes import fail
++from _pytest.pathlib import Path
+ from _pytest.store import Store
+ 
+ if TYPE_CHECKING:
+@@ -361,9 +362,14 @@ class Node(metaclass=NodeMeta):
+         else:
+             truncate_locals = True
+ 
++        # excinfo.getrepr() formats paths relative to the CWD if `abspath` is False.
++        # It is possible for a fixture/test to change the CWD while this code runs, which
++        # would then result in the user seeing confusing paths in the failure message.
++        # To fix this, if the CWD changed, always display the full absolute path.
++        # It will be better to just always display paths relative to invocation_dir, but
++        # this requires a lot of plumbing (#6428).
+         try:
+-            os.getcwd()
+-            abspath = False
++            abspath = Path(os.getcwd()) != Path(self.config.invocation_dir)
+         except OSError:
+             abspath = True
+2026-12-14 16:44:28,551 - INFO - Grading answer for pytest-dev__pytest-7220...
+2026-12-14 16:44:28,552 - INFO - report: {'pytest-dev__pytest-7220': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['testing/test_nodes.py::test_failure_with_changed_cwd'], 'failure': []}, 'PASS_TO_PASS': {'success': ['testing/test_nodes.py::test_ischildnode[--True]', 'testing/test_nodes.py::test_ischildnode[-foo-True]', 'testing/test_nodes.py::test_ischildnode[-foo/bar-True]', 'testing/test_nodes.py::test_ischildnode[-foo/bar::TestBaz-True]', 'testing/test_nodes.py::test_ischildnode[foo-food-False]', 'testing/test_nodes.py::test_ischildnode[foo/bar::TestBaz-foo/bar-False]', 'testing/test_nodes.py::test_ischildnode[foo/bar::TestBaz-foo/bar::TestBop-False]', 'testing/test_nodes.py::test_ischildnode[foo/bar-foo/bar::TestBop-True]', 'testing/test_nodes.py::test_node_from_parent_disallowed_arguments', 'testing/test_nodes.py::test__check_initialpaths_for_relpath', 'testing/test_nodes.py::test_std_warn_not_pytestwarning'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pytest-dev__pytest-7220: resolved: True
+2026-12-14 16:44:28,552 - INFO - Attempting to stop container sweb.eval.pytest-dev__pytest-7220.gold_all...
+2026-12-14 16:44:43,693 - INFO - Attempting to remove container sweb.eval.pytest-dev__pytest-7220.gold_all...
+2026-12-14 16:44:43,723 - INFO - Container sweb.eval.pytest-dev__pytest-7220.gold_all removed.
+2026-12-14 16:44:43,723 - INFO - Attempting to remove image sweb.eval.x86_64.pytest-dev__pytest-7220:latest...
+2026-12-14 16:44:43,874 - INFO - Image sweb.eval.x86_64.pytest-dev__pytest-7220:latest removed.

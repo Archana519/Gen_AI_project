@@ -1,0 +1,49 @@
+2026-12-14 16:59:37,030 - INFO - Environment image sweb.env.py.x86_64.764c21123474adcba1e003:latest found for sphinx-doc__sphinx-8435
+Building instance image sweb.eval.x86_64.sphinx-doc__sphinx-8435:latest for sphinx-doc__sphinx-8435
+2026-12-14 17:00:35,601 - INFO - Creating container for sphinx-doc__sphinx-8435...
+2026-12-14 17:00:35,623 - INFO - Container for sphinx-doc__sphinx-8435 created: 5d2308e28bed4465c71f26deb2f98f61f8e277088049e96495b538c86f746950
+2026-12-14 17:00:35,718 - INFO - Container for sphinx-doc__sphinx-8435 started: 5d2308e28bed4465c71f26deb2f98f61f8e277088049e96495b538c86f746950
+2026-12-14 17:00:35,718 - INFO - Intermediate patch for sphinx-doc__sphinx-8435 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single/qwen2.5-coder-3b-instruct-q4_k_m-single/sphinx-doc__sphinx-8435/patch.diff, now applying to container...
+2026-12-14 17:00:35,825 - INFO - >>>>> Applied Patch:
+Checking patch sphinx/ext/napoleon/__init__.py...
+Applied patch sphinx/ext/napoleon/__init__.py cleanly.
+
+2026-12-14 17:00:35,997 - INFO - Git diff before:
+diff --git a/sphinx/ext/napoleon/__init__.py b/sphinx/ext/napoleon/__init__.py
+index e2ff5439d..db6a94c77 100644
+--- a/sphinx/ext/napoleon/__init__.py
++++ b/sphinx/ext/napoleon/__init__.py
+@@ -377,7 +377,7 @@ def _process_docstring(app: Sphinx, what: str, name: str, obj: Any,
+         .. note:: `lines` is modified *in place*
+ 
+     """
+-    result_lines = lines
++    result_lines = lines[:]
+     docstring = None  # type: GoogleDocstring
+     if app.config.napoleon_numpy_docstring:
+         docstring = NumpyDocstring(result_lines, app.config, app, what, name,
+2026-12-14 17:00:35,997 - INFO - Eval script for sphinx-doc__sphinx-8435 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single/qwen2.5-coder-3b-instruct-q4_k_m-single/sphinx-doc__sphinx-8435/eval.sh; copying to container...
+2026-12-14 17:00:41,290 - INFO - Test runtime: 5.23 seconds
+2026-12-14 17:00:41,290 - INFO - Test output for sphinx-doc__sphinx-8435 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single/qwen2.5-coder-3b-instruct-q4_k_m-single/sphinx-doc__sphinx-8435/test_output.txt
+2026-12-14 17:00:41,340 - INFO - Git diff after:
+diff --git a/sphinx/ext/napoleon/__init__.py b/sphinx/ext/napoleon/__init__.py
+index e2ff5439d..db6a94c77 100644
+--- a/sphinx/ext/napoleon/__init__.py
++++ b/sphinx/ext/napoleon/__init__.py
+@@ -377,7 +377,7 @@ def _process_docstring(app: Sphinx, what: str, name: str, obj: Any,
+         .. note:: `lines` is modified *in place*
+ 
+     """
+-    result_lines = lines
++    result_lines = lines[:]
+     docstring = None  # type: GoogleDocstring
+     if app.config.napoleon_numpy_docstring:
+         docstring = NumpyDocstring(result_lines, app.config, app, what, name,
+2026-12-14 17:00:41,340 - INFO - Grading answer for sphinx-doc__sphinx-8435...
+2026-12-14 17:00:41,360 - INFO - report: {'sphinx-doc__sphinx-8435': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['tests/test_ext_autodoc_configs.py::test_autodoc_type_aliases']}, 'PASS_TO_PASS': {'success': [], 'failure': ['tests/test_ext_autodoc_configs.py::test_autoclass_content_class', 'tests/test_ext_autodoc_configs.py::test_autoclass_content_init', 'tests/test_ext_autodoc_configs.py::test_autoclass_content_both', 'tests/test_ext_autodoc_configs.py::test_autodoc_inherit_docstrings', 'tests/test_ext_autodoc_configs.py::test_autodoc_docstring_signature', 'tests/test_ext_autodoc_configs.py::test_autoclass_content_and_docstring_signature_class', 'tests/test_ext_autodoc_configs.py::test_autoclass_content_and_docstring_signature_init', 'tests/test_ext_autodoc_configs.py::test_autoclass_content_and_docstring_signature_both', 'tests/test_ext_autodoc_configs.py::test_mocked_module_imports', 'tests/test_ext_autodoc_configs.py::test_autodoc_typehints_signature', 'tests/test_ext_autodoc_configs.py::test_autodoc_typehints_none', 'tests/test_ext_autodoc_configs.py::test_autodoc_typehints_none_for_overload', 'tests/test_ext_autodoc_configs.py::test_autodoc_typehints_description', 'tests/test_ext_autodoc_configs.py::test_autodoc_typehints_description_for_invalid_node', 'tests/test_ext_autodoc_configs.py::test_autodoc_default_options', 'tests/test_ext_autodoc_configs.py::test_autodoc_default_options_with_values']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sphinx-doc__sphinx-8435: resolved: False
+2026-12-14 17:00:41,360 - INFO - Attempting to stop container sweb.eval.sphinx-doc__sphinx-8435.qwen2.5-coder-3b-instruct-q4_k_m_single...
+2026-12-14 17:00:56,504 - INFO - Attempting to remove container sweb.eval.sphinx-doc__sphinx-8435.qwen2.5-coder-3b-instruct-q4_k_m_single...
+2026-12-14 17:00:56,542 - INFO - Container sweb.eval.sphinx-doc__sphinx-8435.qwen2.5-coder-3b-instruct-q4_k_m_single removed.
+2026-12-14 17:00:56,542 - INFO - Attempting to remove image sweb.eval.x86_64.sphinx-doc__sphinx-8435:latest...
+2026-12-14 17:00:57,447 - INFO - Image sweb.eval.x86_64.sphinx-doc__sphinx-8435:latest removed.

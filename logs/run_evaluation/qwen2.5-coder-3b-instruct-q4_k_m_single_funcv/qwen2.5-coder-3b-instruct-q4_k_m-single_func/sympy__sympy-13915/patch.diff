@@ -1,0 +1,40 @@
+diff --git a/sympy/core/function.py b/sympy/core/function.py
+index d14e2e2..45b103d 100644
+--- a/sympy/core/function.py
++++ b/sympy/core/function.py
+@@ -670,35 +670,6 @@ def _eval_nseries(self, x, n, logx):
+                 series = term
+                 fact = S.One
+                 _x = Dummy('x')
+-                e = e.subs(x, _x)
+-                for i in range(n - 1):
+-                    i += 1
+-                    fact *= Rational(i)
+-                    e = e.diff(_x)
+-                    subs = e.subs(_x, S.Zero)
+-                    if subs is S.NaN:
+-                        # try to evaluate a limit if we have to
+-                        subs = e.limit(_x, S.Zero)
+-                    if subs.is_finite is False:
+-                        raise PoleError("Cannot expand %s around 0" % (self))
+-                    term = subs*(x**i)/fact
+-                    term = term.expand()
+-                    series += term
+-                return series + Order(x**n, x)
+-            return e1.nseries(x, n=n, logx=logx)
+-        arg = self.args[0]
+-        l = []
+-        g = None
+-        # try to predict a number of terms needed
+-        nterms = n + 2
+-        cf = Order(arg.as_leading_term(x), x).getn()
+-        if cf != 0:
+-            nterms = int(nterms / cf)
+-        for i in range(nterms):
+-            g = self.taylor_term(i, arg, g)
+-            g = g.nseries(x, n=n, logx=logx)
+-            l.append(g)
+-        return Add(*l) + Order(x**n, x)
+ 
+     def fdiff(self, argindex=1):
+         """

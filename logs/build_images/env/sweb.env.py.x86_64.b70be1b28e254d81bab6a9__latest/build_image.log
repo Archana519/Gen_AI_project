@@ -1,0 +1,583 @@
+2026-12-14 16:26:20,235 - INFO - Building image sweb.env.py.x86_64.b70be1b28e254d81bab6a9:latest
+Using dockerfile:
+FROM --platform=linux/x86_64 sweb.base.py.x86_64:latest
+
+COPY ./setup_env.sh /root/
+RUN sed -i -e 's/\r$//' /root/setup_env.sh
+RUN chmod +x /root/setup_env.sh
+RUN /bin/bash -c "source ~/.bashrc && /root/setup_env.sh"
+
+WORKDIR /testbed/
+
+# Automatically activate the testbed environment
+RUN echo "source /opt/miniconda3/etc/profile.d/conda.sh && conda activate testbed" > /root/.bashrc
+
+Adding (1) setup scripts to image build repo
+2026-12-14 16:26:20,235 - INFO - [SETUP SCRIPT] setup_env.sh:
+#!/bin/bash
+set -euxo pipefail
+source /opt/miniconda3/bin/activate
+conda create -n testbed python=3.9 -y
+cat <<'EOF_59812759871' > $HOME/requirements.txt
+black==22.6.0
+flake8==5.0.4
+flake8-typing-imports==1.13.0
+isort==5.10.1
+mypy==0.971
+
+astroid==2.12.13  # Pinned to a specific version for tests
+typing-extensions~=4.4
+py~=1.11.0
+pytest~=7.2
+pytest-benchmark~=4.0
+pytest-timeout~=2.1
+towncrier~=22.8
+requests
+
+coveralls~=3.3
+coverage~=6.4
+pre-commit~=2.20
+tbump~=6.9.0
+contributors-txt>=0.9.0
+pytest-cov~=3.0
+pytest-profiling~=1.7
+pytest-xdist~=2.5
+types-setuptools
+tox>=3
+
+EOF_59812759871
+conda activate testbed && python -m pip install -r $HOME/requirements.txt
+rm $HOME/requirements.txt
+conda activate testbed
+
+2026-12-14 16:26:20,235 - INFO - Building docker image sweb.env.py.x86_64.b70be1b28e254d81bab6a9:latest in logs/build_images/env/sweb.env.py.x86_64.b70be1b28e254d81bab6a9__latest with platform linux/x86_64
+2026-12-14 16:26:20,239 - INFO - Step 1/7 : FROM --platform=linux/x86_64 sweb.base.py.x86_64:latest
+2026-12-14 16:26:20,239 - INFO - 
+2026-12-14 16:26:20,245 - INFO - ---> 26a89e70b2be
+2026-12-14 16:26:20,245 - INFO - Step 2/7 : COPY ./setup_env.sh /root/
+2026-12-14 16:26:20,245 - INFO - 
+2026-12-14 16:26:22,519 - INFO - ---> be12a23bc247
+2026-12-14 16:26:22,519 - INFO - Step 3/7 : RUN sed -i -e 's/\r$//' /root/setup_env.sh
+2026-12-14 16:26:22,519 - INFO - 
+2026-12-14 16:26:22,534 - INFO - ---> Running in 850dd9dd3d53
+2026-12-14 16:26:25,063 - INFO - ---> Removed intermediate container 850dd9dd3d53
+2026-12-14 16:26:25,063 - INFO - ---> bb7083e60e6e
+2026-12-14 16:26:25,063 - INFO - Step 4/7 : RUN chmod +x /root/setup_env.sh
+2026-12-14 16:26:25,063 - INFO - 
+2026-12-14 16:26:25,081 - INFO - ---> Running in 2b61dd5b1639
+2026-12-14 16:26:27,496 - INFO - ---> Removed intermediate container 2b61dd5b1639
+2026-12-14 16:26:27,496 - INFO - ---> df1436d2d38a
+2026-12-14 16:26:27,496 - INFO - Step 5/7 : RUN /bin/bash -c "source ~/.bashrc && /root/setup_env.sh"
+2026-12-14 16:26:27,496 - INFO - 
+2026-12-14 16:26:27,518 - INFO - ---> Running in bfa04c01bc76
+2026-12-14 16:26:27,604 - INFO - + source /opt/miniconda3/bin/activate
+++ _CONDA_ROOT=/opt/miniconda3
+++ . /opt/miniconda3/etc/profile.d/conda.sh
+2026-12-14 16:26:27,605 - INFO - +++ export CONDA_EXE=/opt/miniconda3/bin/conda
++++ CONDA_EXE=/opt/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+2026-12-14 16:26:27,605 - INFO - +++ '[' -z '' ']'
++++ export CONDA_SHLVL=0
++++ CONDA_SHLVL=0
++++ '[' -n '' ']'
+2026-12-14 16:26:27,606 - INFO - +++++ dirname /opt/miniconda3/bin/conda
+2026-12-14 16:26:27,607 - INFO - ++++ dirname /opt/miniconda3/bin
+2026-12-14 16:26:27,609 - INFO - +++ PATH=/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export PATH
++++ '[' -z '' ']'
++++ PS1=
+++ conda activate
+++ local cmd=activate
+++ case "$cmd" in
+++ __conda_activate activate
+++ '[' -n '' ']'
+++ local ask_conda
+2026-12-14 16:26:27,609 - INFO - +++ PS1=
++++ __conda_exe shell.posix activate
+2026-12-14 16:26:27,609 - INFO - +++ /opt/miniconda3/bin/conda shell.posix activate
+2026-12-14 16:26:27,705 - INFO - ++ ask_conda='PS1='\''(base) '\''
+export PATH='\''/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+++ eval 'PS1='\''(base) '\''
+export PATH='\''/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
++++ PS1='(base) '
++++ export PATH=/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ PATH=/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export CONDA_PREFIX=/opt/miniconda3
++++ CONDA_PREFIX=/opt/miniconda3
++++ export CONDA_SHLVL=1
++++ CONDA_SHLVL=1
++++ export CONDA_DEFAULT_ENV=base
++++ CONDA_DEFAULT_ENV=base
++++ export 'CONDA_PROMPT_MODIFIER=(base) '
++++ CONDA_PROMPT_MODIFIER='(base) '
++++ export CONDA_EXE=/opt/miniconda3/bin/conda
++++ CONDA_EXE=/opt/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+++ __conda_hashr
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
+2026-12-14 16:26:27,706 - INFO - + conda create -n testbed python=3.9 -y
++ local cmd=create
+2026-12-14 16:26:27,706 - INFO - + case "$cmd" in
++ __conda_exe create -n testbed python=3.9 -y
+2026-12-14 16:26:27,706 - INFO - + /opt/miniconda3/bin/conda create -n testbed python=3.9 -y
+2026-12-14 16:26:28,154 - INFO - Channels:
+ - defaults
+ - conda-forge
+Platform: linux-64
+Collecting package metadata (repodata.json): ...working...
+2026-12-14 16:27:24,460 - INFO - done
+Solving environment: ...working...
+2026-12-14 16:27:26,197 - INFO - done
+2026-12-14 16:27:30,247 - INFO - ## Package Plan ##
+
+  environment location: /opt/miniconda3/envs/testbed
+
+  added / updated specs:
+    - python=3.9
+
+
+The following packages will be downloaded:
+
+    package                    |            build
+    ---------------------------|-----------------
+    _openmp_mutex-5.1          |           52_gnu           7 KB
+    bzip2-1.0.8                |       h5eee18b_6         262 KB
+    ca-certificates-2026.11.5  |       h59cdc77_0         113 KB
+    expat-2.10.0               |       h7354ed3_0          24 KB
+    ld_impl_linux-64-2.44      |       h9e0c5a2_3         725 KB
+    libexpat-2.10.0            |       h7354ed3_0         132 KB
+    libffi-3.4.8               |       h06d3fd0_3         137 KB
+    libgcc-15.2.0              |       h69a1729_8         803 KB
+    libgcc-ng-15.2.0           |       h166f726_8          28 KB
+    libnsl-2.0.0               |       h5eee18b_0          31 KB
+    libstdcxx-15.2.0           |       h39759b7_8         3.7 MB
+    libxcb-1.17.0              |       h9b100fa_0         430 KB
+    libzlib-1.3.2              |       h47b2149_0          60 KB
+    ncurses-6.6                |       hfaaeb4e_0         893 KB
+    openssl-3.5.9              |       h1b28b03_0         5.7 MB
+    pip-26.0.1                 |     pyhc872135_1         1.1 MB
+    pthread-stubs-0.3          |       h47b2149_2           7 KB
+    python-3.9.25              |       h0dcde21_1        23.0 MB
+    readline-8.3               |       hc2a1206_0         471 KB
+    setuptools-80.9.0          |   py39h06a4308_0         1.4 MB
+    sqlite-3.54.1              |       h795bf6d_0         1.3 MB
+    tk-8.6.15                  |       h54e0aa7_0         3.4 MB
+    tzdata-2026c               |       he532380_0         117 KB
+    wheel-0.45.1               |   py39h06a4308_0         114 KB
+    xorg-libx11-1.8.14         |       h65de747_0         820 KB
+    xorg-libxau-1.0.12         |       h9b100fa_0          13 KB
+    xorg-libxdmcp-1.1.5        |       h9b100fa_0          19 KB
+    xorg-xorgproto-2025.1      |       h47b2149_0         555 KB
+    xz-5.8.4                   |       h140a991_0         652 KB
+    zlib-1.3.2                 |       h47b2149_0          92 KB
+    ------------------------------------------------------------
+                                           Total:        46.1 MB
+
+The following NEW packages will be INSTALLED:
+
+  _libgcc_mutex      pkgs/main/linux-64::_libgcc_mutex-0.1-main 
+  _openmp_mutex      pkgs/main/linux-64::_openmp_mutex-5.1-52_gnu 
+  bzip2              pkgs/main/linux-64::bzip2-1.0.8-h5eee18b_6 
+  ca-certificates    pkgs/main/noarch::ca-certificates-2026.11.5-h59cdc77_0 
+  expat              pkgs/main/linux-64::expat-2.10.0-h7354ed3_0 
+  ld_impl_linux-64   pkgs/main/linux-64::ld_impl_linux-64-2.44-h9e0c5a2_3 
+  libexpat           pkgs/main/linux-64::libexpat-2.10.0-h7354ed3_0 
+  libffi             pkgs/main/linux-64::libffi-3.4.8-h06d3fd0_3 
+  libgcc             pkgs/main/linux-64::libgcc-15.2.0-h69a1729_8 
+  libgcc-ng          pkgs/main/linux-64::libgcc-ng-15.2.0-h166f726_8 
+  libnsl             pkgs/main/linux-64::libnsl-2.0.0-h5eee18b_0 
+  libstdcxx          pkgs/main/linux-64::libstdcxx-15.2.0-h39759b7_8 
+  libuuid            pkgs/main/linux-64::libuuid-1.41.5-h5eee18b_0 
+  libxcb             pkgs/main/linux-64::libxcb-1.17.0-h9b100fa_0 
+  libzlib            pkgs/main/linux-64::libzlib-1.3.2-h47b2149_0 
+  ncurses            pkgs/main/linux-64::ncurses-6.6-hfaaeb4e_0 
+  openssl            pkgs/main/linux-64::openssl-3.5.9-h1b28b03_0 
+  pip                pkgs/main/noarch::pip-26.0.1-pyhc872135_1 
+  pthread-stubs      pkgs/main/linux-64::pthread-stubs-0.3-h47b2149_2 
+  python             pkgs/main/linux-64::python-3.9.25-h0dcde21_1 
+  readline           pkgs/main/linux-64::readline-8.3-hc2a1206_0 
+  setuptools         pkgs/main/linux-64::setuptools-80.9.0-py39h06a4308_0 
+  sqlite             pkgs/main/linux-64::sqlite-3.54.1-h795bf6d_0 
+  tk                 pkgs/main/linux-64::tk-8.6.15-h54e0aa7_0 
+  tzdata             pkgs/main/noarch::tzdata-2026c-he532380_0 
+  wheel              pkgs/main/linux-64::wheel-0.45.1-py39h06a4308_0 
+  xorg-libx11        pkgs/main/linux-64::xorg-libx11-1.8.14-h65de747_0 
+  xorg-libxau        pkgs/main/linux-64::xorg-libxau-1.0.12-h9b100fa_0 
+  xorg-libxdmcp      pkgs/main/linux-64::xorg-libxdmcp-1.1.5-h9b100fa_0 
+  xorg-xorgproto     pkgs/main/linux-64::xorg-xorgproto-2025.1-h47b2149_0 
+  xz                 pkgs/main/linux-64::xz-5.8.4-h140a991_0 
+  zlib               pkgs/main/linux-64::zlib-1.3.2-h47b2149_0 
+
+
+
+Downloading and Extracting Packages: ...working... done
+Preparing transaction: ...working...
+2026-12-14 16:27:30,409 - INFO - done
+Verifying transaction: ...working...
+2026-12-14 16:27:31,237 - INFO - done
+2026-12-14 16:27:31,238 - INFO - Executing transaction: ...working...
+2026-12-14 16:27:32,357 - INFO - done
+2026-12-14 16:27:32,379 - INFO - #
+# To activate this environment, use
+#
+#     $ conda activate testbed
+#
+# To deactivate an active environment, use
+#
+#     $ conda deactivate
+2026-12-14 16:27:32,483 - INFO - + cat
+2026-12-14 16:27:32,485 - INFO - + conda activate testbed
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate testbed
+2026-12-14 16:27:32,485 - INFO - + '[' -n '' ']'
++ local ask_conda
+2026-12-14 16:27:32,485 - INFO - ++ PS1='(base) '
+++ __conda_exe shell.posix activate testbed
+2026-12-14 16:27:32,485 - INFO - ++ /opt/miniconda3/bin/conda shell.posix activate testbed
+2026-12-14 16:27:32,571 - INFO - + ask_conda='PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3/envs/testbed'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''testbed'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\''
+export CONDA_PREFIX_1='\''/opt/miniconda3'\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
++ eval 'PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3/envs/testbed'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''testbed'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\''
+export CONDA_PREFIX_1='\''/opt/miniconda3'\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+++ PS1='(testbed) '
+++ export PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ export CONDA_PREFIX=/opt/miniconda3/envs/testbed
+++ CONDA_PREFIX=/opt/miniconda3/envs/testbed
+++ export CONDA_SHLVL=2
+++ CONDA_SHLVL=2
+++ export CONDA_DEFAULT_ENV=testbed
+++ CONDA_DEFAULT_ENV=testbed
+++ export 'CONDA_PROMPT_MODIFIER=(testbed) '
+++ CONDA_PROMPT_MODIFIER='(testbed) '
+2026-12-14 16:27:32,571 - INFO - ++ export CONDA_PREFIX_1=/opt/miniconda3
+++ CONDA_PREFIX_1=/opt/miniconda3
+++ export CONDA_EXE=/opt/miniconda3/bin/conda
+++ CONDA_EXE=/opt/miniconda3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++ __conda_hashr
+2026-12-14 16:27:32,571 - INFO - + '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
+2026-12-14 16:27:32,571 - INFO - + python -m pip install -r /root/requirements.txt
+2026-12-14 16:27:32,943 - INFO - Collecting black==22.6.0 (from -r /root/requirements.txt (line 1))
+2026-12-14 16:27:32,998 - INFO - Downloading black-22.6.0-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (46 kB)
+2026-12-14 16:27:33,056 - INFO - Collecting flake8==5.0.4 (from -r /root/requirements.txt (line 2))
+2026-12-14 16:27:33,079 - INFO - Downloading flake8-5.0.4-py2.py3-none-any.whl.metadata (4.1 kB)
+2026-12-14 16:27:33,116 - INFO - Collecting flake8-typing-imports==1.13.0 (from -r /root/requirements.txt (line 3))
+2026-12-14 16:27:33,137 - INFO - Downloading flake8_typing_imports-1.13.0-py2.py3-none-any.whl.metadata (4.8 kB)
+2026-12-14 16:27:33,223 - INFO - Collecting isort==5.10.1 (from -r /root/requirements.txt (line 4))
+2026-12-14 16:27:33,244 - INFO - Downloading isort-5.10.1-py3-none-any.whl.metadata (12 kB)
+2026-12-14 16:27:33,363 - INFO - Collecting mypy==0.971 (from -r /root/requirements.txt (line 5))
+2026-12-14 16:27:33,385 - INFO - Downloading mypy-0.971-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_12_x86_64.manylinux2010_x86_64.whl.metadata (1.8 kB)
+2026-12-14 16:27:33,448 - INFO - Collecting astroid==2.12.13 (from -r /root/requirements.txt (line 7))
+2026-12-14 16:27:33,470 - INFO - Downloading astroid-2.12.13-py3-none-any.whl.metadata (4.8 kB)
+2026-12-14 16:27:33,513 - INFO - Collecting typing-extensions~=4.4 (from -r /root/requirements.txt (line 8))
+2026-12-14 16:27:33,534 - INFO - Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-14 16:27:33,565 - INFO - Collecting py~=1.11.0 (from -r /root/requirements.txt (line 9))
+2026-12-14 16:27:33,585 - INFO - Downloading py-1.11.0-py2.py3-none-any.whl.metadata (2.8 kB)
+2026-12-14 16:27:33,629 - INFO - Collecting pytest~=7.2 (from -r /root/requirements.txt (line 10))
+2026-12-14 16:27:33,652 - INFO - Downloading pytest-7.4.4-py3-none-any.whl.metadata (7.9 kB)
+2026-12-14 16:27:33,689 - INFO - Collecting pytest-benchmark~=4.0 (from -r /root/requirements.txt (line 11))
+2026-12-14 16:27:33,709 - INFO - Downloading pytest_benchmark-4.0.0-py3-none-any.whl.metadata (23 kB)
+2026-12-14 16:27:33,742 - INFO - Collecting pytest-timeout~=2.1 (from -r /root/requirements.txt (line 12))
+2026-12-14 16:27:33,763 - INFO - Downloading pytest_timeout-2.4.0-py3-none-any.whl.metadata (20 kB)
+2026-12-14 16:27:33,795 - INFO - Collecting towncrier~=22.8 (from -r /root/requirements.txt (line 13))
+2026-12-14 16:27:33,819 - INFO - Downloading towncrier-22.12.0-py3-none-any.whl.metadata (4.2 kB)
+2026-12-14 16:27:33,857 - INFO - Collecting requests (from -r /root/requirements.txt (line 14))
+2026-12-14 16:27:33,877 - INFO - Downloading requests-2.32.5-py3-none-any.whl.metadata (4.9 kB)
+2026-12-14 16:27:33,910 - INFO - Collecting coveralls~=3.3 (from -r /root/requirements.txt (line 16))
+2026-12-14 16:27:33,932 - INFO - Downloading coveralls-3.3.1-py2.py3-none-any.whl.metadata (5.0 kB)
+2026-12-14 16:27:34,358 - INFO - Collecting coverage~=6.4 (from -r /root/requirements.txt (line 17))
+2026-12-14 16:27:34,382 - INFO - Downloading coverage-6.5.0-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (8.8 kB)
+2026-12-14 16:27:34,469 - INFO - Collecting pre-commit~=2.20 (from -r /root/requirements.txt (line 18))
+2026-12-14 16:27:34,491 - INFO - Downloading pre_commit-2.21.0-py2.py3-none-any.whl.metadata (1.6 kB)
+2026-12-14 16:27:34,529 - INFO - Collecting tbump~=6.9.0 (from -r /root/requirements.txt (line 19))
+2026-12-14 16:27:34,550 - INFO - Downloading tbump-6.9.0-py3-none-any.whl.metadata (9.2 kB)
+2026-12-14 16:27:34,603 - INFO - Collecting contributors-txt>=0.9.0 (from -r /root/requirements.txt (line 20))
+2026-12-14 16:27:34,623 - INFO - Downloading contributors_txt-1.1.3-py3-none-any.whl.metadata (3.0 kB)
+2026-12-14 16:27:34,654 - INFO - Collecting pytest-cov~=3.0 (from -r /root/requirements.txt (line 21))
+2026-12-14 16:27:34,674 - INFO - Downloading pytest_cov-3.0.0-py3-none-any.whl.metadata (24 kB)
+2026-12-14 16:27:34,710 - INFO - Collecting pytest-profiling~=1.7 (from -r /root/requirements.txt (line 22))
+2026-12-14 16:27:34,731 - INFO - Downloading pytest_profiling-1.8.1-py3-none-any.whl.metadata (15 kB)
+2026-12-14 16:27:34,766 - INFO - Collecting pytest-xdist~=2.5 (from -r /root/requirements.txt (line 23))
+2026-12-14 16:27:34,788 - INFO - Downloading pytest_xdist-2.5.0-py3-none-any.whl.metadata (21 kB)
+2026-12-14 16:27:34,857 - INFO - Collecting types-setuptools (from -r /root/requirements.txt (line 24))
+2026-12-14 16:27:34,880 - INFO - Downloading types_setuptools-81.0.0.20260209-py3-none-any.whl.metadata (1.9 kB)
+2026-12-14 16:27:34,979 - INFO - Collecting tox>=3 (from -r /root/requirements.txt (line 25))
+2026-12-14 16:27:35,004 - INFO - Downloading tox-4.30.3-py3-none-any.whl.metadata (3.6 kB)
+2026-12-14 16:27:35,037 - INFO - Collecting click>=8.0.0 (from black==22.6.0->-r /root/requirements.txt (line 1))
+2026-12-14 16:27:35,058 - INFO - Downloading click-8.1.8-py3-none-any.whl.metadata (2.3 kB)
+2026-12-14 16:27:35,102 - INFO - Collecting platformdirs>=2 (from black==22.6.0->-r /root/requirements.txt (line 1))
+2026-12-14 16:27:35,123 - INFO - Downloading platformdirs-4.4.0-py3-none-any.whl.metadata (12 kB)
+2026-12-14 16:27:35,168 - INFO - Collecting pathspec>=0.9.0 (from black==22.6.0->-r /root/requirements.txt (line 1))
+2026-12-14 16:27:35,190 - INFO - Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+2026-12-14 16:27:35,233 - INFO - Collecting mypy-extensions>=0.4.3 (from black==22.6.0->-r /root/requirements.txt (line 1))
+2026-12-14 16:27:35,253 - INFO - Downloading mypy_extensions-1.1.0-py3-none-any.whl.metadata (1.1 kB)
+2026-12-14 16:27:35,297 - INFO - Collecting tomli>=1.1.0 (from black==22.6.0->-r /root/requirements.txt (line 1))
+2026-12-14 16:27:35,317 - INFO - Downloading tomli-2.5.0-py3-none-any.whl.metadata (10 kB)
+2026-12-14 16:27:35,374 - INFO - Collecting mccabe<0.8.0,>=0.7.0 (from flake8==5.0.4->-r /root/requirements.txt (line 2))
+2026-12-14 16:27:35,394 - INFO - Downloading mccabe-0.7.0-py2.py3-none-any.whl.metadata (5.0 kB)
+2026-12-14 16:27:35,422 - INFO - Collecting pycodestyle<2.10.0,>=2.9.0 (from flake8==5.0.4->-r /root/requirements.txt (line 2))
+2026-12-14 16:27:35,444 - INFO - Downloading pycodestyle-2.9.1-py2.py3-none-any.whl.metadata (31 kB)
+2026-12-14 16:27:35,498 - INFO - Collecting pyflakes<2.6.0,>=2.5.0 (from flake8==5.0.4->-r /root/requirements.txt (line 2))
+2026-12-14 16:27:35,519 - INFO - Downloading pyflakes-2.5.0-py2.py3-none-any.whl.metadata (3.8 kB)
+2026-12-14 16:27:35,600 - INFO - Collecting lazy-object-proxy>=1.4.0 (from astroid==2.12.13->-r /root/requirements.txt (line 7))
+2026-12-14 16:27:35,624 - INFO - Downloading lazy_object_proxy-1.12.0-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (5.1 kB)
+2026-12-14 16:27:35,969 - INFO - Collecting wrapt<2,>=1.11 (from astroid==2.12.13->-r /root/requirements.txt (line 7))
+2026-12-14 16:27:35,991 - INFO - Downloading wrapt-1.17.3-cp39-cp39-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.4 kB)
+2026-12-14 16:27:36,026 - INFO - Collecting iniconfig (from pytest~=7.2->-r /root/requirements.txt (line 10))
+2026-12-14 16:27:36,046 - INFO - Downloading iniconfig-2.1.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-14 16:27:36,085 - INFO - Collecting packaging (from pytest~=7.2->-r /root/requirements.txt (line 10))
+2026-12-14 16:27:36,104 - INFO - Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-12-14 16:27:36,132 - INFO - Collecting pluggy<2.0,>=0.12 (from pytest~=7.2->-r /root/requirements.txt (line 10))
+2026-12-14 16:27:36,152 - INFO - Downloading pluggy-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+2026-12-14 16:27:36,180 - INFO - Collecting exceptiongroup>=1.0.0rc8 (from pytest~=7.2->-r /root/requirements.txt (line 10))
+2026-12-14 16:27:36,199 - INFO - Downloading exceptiongroup-1.3.2-py3-none-any.whl.metadata (7.1 kB)
+2026-12-14 16:27:36,239 - INFO - Collecting py-cpuinfo (from pytest-benchmark~=4.0->-r /root/requirements.txt (line 11))
+2026-12-14 16:27:36,259 - INFO - Downloading py_cpuinfo-9.0.0-py3-none-any.whl.metadata (794 bytes)
+2026-12-14 16:27:36,293 - INFO - Collecting click-default-group (from towncrier~=22.8->-r /root/requirements.txt (line 13))
+2026-12-14 16:27:36,316 - INFO - Downloading click_default_group-1.2.4-py2.py3-none-any.whl.metadata (2.8 kB)
+2026-12-14 16:27:36,344 - INFO - Collecting incremental (from towncrier~=22.8->-r /root/requirements.txt (line 13))
+2026-12-14 16:27:36,365 - INFO - Downloading incremental-24.11.0-py3-none-any.whl.metadata (9.5 kB)
+2026-12-14 16:27:36,394 - INFO - Collecting jinja2 (from towncrier~=22.8->-r /root/requirements.txt (line 13))
+2026-12-14 16:27:36,415 - INFO - Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+2026-12-14 16:27:36,418 - INFO - Requirement already satisfied: setuptools in ./opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from towncrier~=22.8->-r /root/requirements.txt (line 13)) (80.9.0)
+2026-12-14 16:27:36,451 - INFO - Collecting docopt>=0.6.1 (from coveralls~=3.3->-r /root/requirements.txt (line 16))
+2026-12-14 16:27:36,471 - INFO - Downloading docopt-0.6.2.tar.gz (25 kB)
+2026-12-14 16:27:36,479 - INFO - Installing build dependencies: started
+2026-12-14 16:27:37,013 - INFO - Installing build dependencies: finished with status 'done'
+2026-12-14 16:27:37,014 - INFO - Getting requirements to build wheel: started
+2026-12-14 16:27:37,231 - INFO - Getting requirements to build wheel: finished with status 'done'
+2026-12-14 16:27:37,233 - INFO - Preparing metadata (pyproject.toml): started
+2026-12-14 16:27:37,374 - INFO - Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-14 16:27:37,416 - INFO - Collecting cfgv>=2.0.0 (from pre-commit~=2.20->-r /root/requirements.txt (line 18))
+2026-12-14 16:27:37,439 - INFO - Downloading cfgv-3.4.0-py2.py3-none-any.whl.metadata (8.5 kB)
+2026-12-14 16:27:37,487 - INFO - Collecting identify>=1.0.0 (from pre-commit~=2.20->-r /root/requirements.txt (line 18))
+2026-12-14 16:27:37,510 - INFO - Downloading identify-2.6.15-py2.py3-none-any.whl.metadata (4.4 kB)
+2026-12-14 16:27:37,544 - INFO - Collecting nodeenv>=0.11.1 (from pre-commit~=2.20->-r /root/requirements.txt (line 18))
+2026-12-14 16:27:37,565 - INFO - Downloading nodeenv-1.11.1-py2.py3-none-any.whl.metadata (41 kB)
+2026-12-14 16:27:37,626 - INFO - Collecting pyyaml>=5.1 (from pre-commit~=2.20->-r /root/requirements.txt (line 18))
+2026-12-14 16:27:37,647 - INFO - Downloading pyyaml-6.0.3-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+2026-12-14 16:27:37,703 - INFO - Collecting virtualenv>=20.10.0 (from pre-commit~=2.20->-r /root/requirements.txt (line 18))
+2026-12-14 16:27:37,726 - INFO - Downloading virtualenv-21.15.14-py3-none-any.whl.metadata (4.1 kB)
+2026-12-14 16:27:37,756 - INFO - Collecting cli-ui>=0.10.3 (from tbump~=6.9.0->-r /root/requirements.txt (line 19))
+2026-12-14 16:27:37,777 - INFO - Downloading cli_ui-0.19.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-14 16:27:37,812 - INFO - Collecting schema<0.8.0,>=0.7.1 (from tbump~=6.9.0->-r /root/requirements.txt (line 19))
+2026-12-14 16:27:37,833 - INFO - Downloading schema-0.7.8-py2.py3-none-any.whl.metadata (34 kB)
+2026-12-14 16:27:37,867 - INFO - Collecting tomlkit>=0.5.8 (from tbump~=6.9.0->-r /root/requirements.txt (line 19))
+2026-12-14 16:27:37,890 - INFO - Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+2026-12-14 16:27:37,934 - INFO - Collecting six (from pytest-profiling~=1.7->-r /root/requirements.txt (line 22))
+2026-12-14 16:27:37,953 - INFO - Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+2026-12-14 16:27:38,001 - INFO - Collecting gprof2dot (from pytest-profiling~=1.7->-r /root/requirements.txt (line 22))
+2026-12-14 16:27:38,021 - INFO - Downloading gprof2dot-2025.4.14-py3-none-any.whl.metadata (19 kB)
+2026-12-14 16:27:38,055 - INFO - Collecting execnet>=1.1 (from pytest-xdist~=2.5->-r /root/requirements.txt (line 23))
+2026-12-14 16:27:38,076 - INFO - Downloading execnet-2.1.2-py3-none-any.whl.metadata (2.9 kB)
+2026-12-14 16:27:38,108 - INFO - Collecting pytest-forked (from pytest-xdist~=2.5->-r /root/requirements.txt (line 23))
+2026-12-14 16:27:38,131 - INFO - Downloading pytest_forked-1.6.0-py3-none-any.whl.metadata (3.5 kB)
+2026-12-14 16:27:38,344 - INFO - Collecting charset_normalizer<4,>=2 (from requests->-r /root/requirements.txt (line 14))
+2026-12-14 16:27:38,365 - INFO - Downloading charset_normalizer-3.5.3-cp39-cp39-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-14 16:27:38,406 - INFO - Collecting idna<4,>=2.5 (from requests->-r /root/requirements.txt (line 14))
+2026-12-14 16:27:38,426 - INFO - Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-14 16:27:38,462 - INFO - Collecting urllib3<3,>=1.21.1 (from requests->-r /root/requirements.txt (line 14))
+2026-12-14 16:27:38,482 - INFO - Downloading urllib3-2.6.3-py3-none-any.whl.metadata (6.9 kB)
+2026-12-14 16:27:38,521 - INFO - Collecting certifi>=2017.4.17 (from requests->-r /root/requirements.txt (line 14))
+2026-12-14 16:27:38,540 - INFO - Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-14 16:27:38,579 - INFO - Collecting cachetools>=6.1 (from tox>=3->-r /root/requirements.txt (line 25))
+2026-12-14 16:27:38,600 - INFO - Downloading cachetools-6.2.6-py3-none-any.whl.metadata (5.6 kB)
+2026-12-14 16:27:38,654 - INFO - Collecting chardet>=5.2 (from tox>=3->-r /root/requirements.txt (line 25))
+2026-12-14 16:27:38,678 - INFO - Downloading chardet-5.2.0-py3-none-any.whl.metadata (3.4 kB)
+2026-12-14 16:27:38,714 - INFO - Collecting colorama>=0.4.6 (from tox>=3->-r /root/requirements.txt (line 25))
+2026-12-14 16:27:38,734 - INFO - Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-14 16:27:38,777 - INFO - Collecting filelock>=3.18 (from tox>=3->-r /root/requirements.txt (line 25))
+2026-12-14 16:27:38,798 - INFO - Downloading filelock-3.19.1-py3-none-any.whl.metadata (2.1 kB)
+2026-12-14 16:27:38,850 - INFO - Collecting pyproject-api>=1.9.1 (from tox>=3->-r /root/requirements.txt (line 25))
+2026-12-14 16:27:38,871 - INFO - Downloading pyproject_api-1.9.1-py3-none-any.whl.metadata (2.7 kB)
+2026-12-14 16:27:38,917 - INFO - Collecting tabulate<0.10.0,>=0.9.0 (from cli-ui>=0.10.3->tbump~=6.9.0->-r /root/requirements.txt (line 19))
+2026-12-14 16:27:38,939 - INFO - Downloading tabulate-0.9.0-py3-none-any.whl.metadata (34 kB)
+2026-12-14 16:27:38,997 - INFO - Collecting unidecode<2.0.0,>=1.3.6 (from cli-ui>=0.10.3->tbump~=6.9.0->-r /root/requirements.txt (line 19))
+2026-12-14 16:27:39,021 - INFO - Downloading Unidecode-1.4.0-py3-none-any.whl.metadata (13 kB)
+2026-12-14 16:27:39,065 - INFO - Collecting distlib<1,>=0.4.3 (from virtualenv>=20.10.0->pre-commit~=2.20->-r /root/requirements.txt (line 18))
+2026-12-14 16:27:39,087 - INFO - Downloading distlib-0.4.5-py2.py3-none-any.whl.metadata (5.3 kB)
+2026-12-14 16:27:39,123 - INFO - Collecting python-discovery>=1.6.1 (from virtualenv>=20.10.0->pre-commit~=2.20->-r /root/requirements.txt (line 18))
+2026-12-14 16:27:39,145 - INFO - Downloading python_discovery-1.9.13-py3-none-any.whl.metadata (4.2 kB)
+2026-12-14 16:27:39,224 - INFO - Collecting MarkupSafe>=2.0 (from jinja2->towncrier~=22.8->-r /root/requirements.txt (line 13))
+2026-12-14 16:27:39,245 - INFO - Downloading markupsafe-3.0.4-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-12-14 16:27:39,285 - INFO - Downloading black-22.6.0-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.5 MB)
+2026-12-14 16:27:39,341 - INFO - ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 37.8 MB/s  0:00:00
+2026-12-14 16:27:39,342 - INFO - 
+2026-12-14 16:27:39,364 - INFO - Downloading flake8-5.0.4-py2.py3-none-any.whl (61 kB)
+2026-12-14 16:27:39,387 - INFO - Downloading flake8_typing_imports-1.13.0-py2.py3-none-any.whl (8.0 kB)
+2026-12-14 16:27:39,410 - INFO - Downloading isort-5.10.1-py3-none-any.whl (103 kB)
+2026-12-14 16:27:39,435 - INFO - Downloading mypy-0.971-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_12_x86_64.manylinux2010_x86_64.whl (17.6 MB)
+2026-12-14 16:27:39,565 - INFO - ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.6/17.6 MB 135.7 MB/s  0:00:00
+2026-12-14 16:27:39,588 - INFO - Downloading astroid-2.12.13-py3-none-any.whl (264 kB)
+2026-12-14 16:27:39,611 - INFO - Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-14 16:27:39,633 - INFO - Downloading py-1.11.0-py2.py3-none-any.whl (98 kB)
+2026-12-14 16:27:39,660 - INFO - Downloading pytest-7.4.4-py3-none-any.whl (325 kB)
+2026-12-14 16:27:39,683 - INFO - Downloading pytest_benchmark-4.0.0-py3-none-any.whl (43 kB)
+2026-12-14 16:27:39,704 - INFO - Downloading pytest_timeout-2.4.0-py3-none-any.whl (14 kB)
+2026-12-14 16:27:39,727 - INFO - Downloading towncrier-22.12.0-py3-none-any.whl (42 kB)
+2026-12-14 16:27:39,750 - INFO - Downloading coveralls-3.3.1-py2.py3-none-any.whl (14 kB)
+2026-12-14 16:27:39,777 - INFO - Downloading coverage-6.5.0-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl (212 kB)
+2026-12-14 16:27:39,804 - INFO - Downloading pre_commit-2.21.0-py2.py3-none-any.whl (201 kB)
+2026-12-14 16:27:39,828 - INFO - Downloading tbump-6.9.0-py3-none-any.whl (33 kB)
+2026-12-14 16:27:39,851 - INFO - Downloading pytest_cov-3.0.0-py3-none-any.whl (20 kB)
+2026-12-14 16:27:39,874 - INFO - Downloading pytest_profiling-1.8.1-py3-none-any.whl (9.9 kB)
+2026-12-14 16:27:39,895 - INFO - Downloading pytest_xdist-2.5.0-py3-none-any.whl (41 kB)
+2026-12-14 16:27:39,916 - INFO - Downloading mccabe-0.7.0-py2.py3-none-any.whl (7.3 kB)
+2026-12-14 16:27:39,939 - INFO - Downloading pluggy-1.6.0-py3-none-any.whl (20 kB)
+2026-12-14 16:27:39,961 - INFO - Downloading pycodestyle-2.9.1-py2.py3-none-any.whl (41 kB)
+2026-12-14 16:27:39,983 - INFO - Downloading pyflakes-2.5.0-py2.py3-none-any.whl (66 kB)
+2026-12-14 16:27:40,006 - INFO - Downloading schema-0.7.8-py2.py3-none-any.whl (19 kB)
+2026-12-14 16:27:40,028 - INFO - Downloading wrapt-1.17.3-cp39-cp39-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (81 kB)
+2026-12-14 16:27:40,051 - INFO - Downloading requests-2.32.5-py3-none-any.whl (64 kB)
+2026-12-14 16:27:40,072 - INFO - Downloading charset_normalizer-3.5.3-cp39-cp39-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (264 kB)
+2026-12-14 16:27:40,095 - INFO - Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-14 16:27:40,118 - INFO - Downloading urllib3-2.6.3-py3-none-any.whl (131 kB)
+2026-12-14 16:27:40,141 - INFO - Downloading contributors_txt-1.1.3-py3-none-any.whl (17 kB)
+2026-12-14 16:27:40,164 - INFO - Downloading types_setuptools-81.0.0.20260209-py3-none-any.whl (64 kB)
+2026-12-14 16:27:40,188 - INFO - Downloading tox-4.30.3-py3-none-any.whl (175 kB)
+2026-12-14 16:27:40,210 - INFO - Downloading cachetools-6.2.6-py3-none-any.whl (11 kB)
+2026-12-14 16:27:40,231 - INFO - Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-14 16:27:40,256 - INFO - Downloading cfgv-3.4.0-py2.py3-none-any.whl (7.2 kB)
+2026-12-14 16:27:40,277 - INFO - Downloading chardet-5.2.0-py3-none-any.whl (199 kB)
+2026-12-14 16:27:40,302 - INFO - Downloading cli_ui-0.19.0-py3-none-any.whl (13 kB)
+2026-12-14 16:27:40,324 - INFO - Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-14 16:27:40,345 - INFO - Downloading tabulate-0.9.0-py3-none-any.whl (35 kB)
+2026-12-14 16:27:40,365 - INFO - Downloading Unidecode-1.4.0-py3-none-any.whl (235 kB)
+2026-12-14 16:27:40,386 - INFO - Downloading click-8.1.8-py3-none-any.whl (98 kB)
+2026-12-14 16:27:40,411 - INFO - Downloading exceptiongroup-1.3.2-py3-none-any.whl (16 kB)
+2026-12-14 16:27:40,432 - INFO - Downloading execnet-2.1.2-py3-none-any.whl (40 kB)
+2026-12-14 16:27:40,452 - INFO - Downloading filelock-3.19.1-py3-none-any.whl (15 kB)
+2026-12-14 16:27:40,472 - INFO - Downloading identify-2.6.15-py2.py3-none-any.whl (99 kB)
+2026-12-14 16:27:40,495 - INFO - Downloading lazy_object_proxy-1.12.0-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl (66 kB)
+2026-12-14 16:27:40,516 - INFO - Downloading mypy_extensions-1.1.0-py3-none-any.whl (5.0 kB)
+2026-12-14 16:27:40,536 - INFO - Downloading nodeenv-1.11.1-py2.py3-none-any.whl (34 kB)
+2026-12-14 16:27:40,558 - INFO - Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-12-14 16:27:40,580 - INFO - Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+2026-12-14 16:27:40,601 - INFO - Downloading platformdirs-4.4.0-py3-none-any.whl (18 kB)
+2026-12-14 16:27:40,624 - INFO - Downloading pyproject_api-1.9.1-py3-none-any.whl (13 kB)
+2026-12-14 16:27:40,644 - INFO - Downloading pyyaml-6.0.3-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (750 kB)
+2026-12-14 16:27:40,650 - INFO - ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 750.8/750.8 kB 117.7 MB/s  0:00:00
+2026-12-14 16:27:40,650 - INFO - 
+2026-12-14 16:27:40,675 - INFO - Downloading tomli-2.5.0-py3-none-any.whl (14 kB)
+2026-12-14 16:27:40,696 - INFO - Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+2026-12-14 16:27:40,724 - INFO - Downloading virtualenv-21.15.14-py3-none-any.whl (5.8 MB)
+2026-12-14 16:27:40,754 - INFO - ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.8/5.8 MB 190.3 MB/s  0:00:00
+2026-12-14 16:27:40,776 - INFO - Downloading distlib-0.4.5-py2.py3-none-any.whl (474 kB)
+2026-12-14 16:27:40,798 - INFO - Downloading python_discovery-1.9.13-py3-none-any.whl (101 kB)
+2026-12-14 16:27:40,821 - INFO - Downloading click_default_group-1.2.4-py2.py3-none-any.whl (4.1 kB)
+2026-12-14 16:27:40,843 - INFO - Downloading gprof2dot-2025.4.14-py3-none-any.whl (37 kB)
+2026-12-14 16:27:40,863 - INFO - Downloading incremental-24.11.0-py3-none-any.whl (21 kB)
+2026-12-14 16:27:40,886 - INFO - Downloading iniconfig-2.1.0-py3-none-any.whl (6.0 kB)
+2026-12-14 16:27:40,906 - INFO - Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+2026-12-14 16:27:40,928 - INFO - Downloading markupsafe-3.0.4-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (20 kB)
+2026-12-14 16:27:40,951 - INFO - Downloading py_cpuinfo-9.0.0-py3-none-any.whl (22 kB)
+2026-12-14 16:27:40,975 - INFO - Downloading pytest_forked-1.6.0-py3-none-any.whl (4.9 kB)
+2026-12-14 16:27:40,997 - INFO - Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+2026-12-14 16:27:41,063 - INFO - Building wheels for collected packages: docopt
+2026-12-14 16:27:41,064 - INFO - Building wheel for docopt (pyproject.toml): started
+2026-12-14 16:27:41,226 - INFO - Building wheel for docopt (pyproject.toml): finished with status 'done'
+2026-12-14 16:27:41,227 - INFO - Created wheel for docopt: filename=docopt-0.6.2-py2.py3-none-any.whl size=13782 sha256=d39b21203bed80caa0ed59e46747702165e7e41e194b88388e87aa60507c10bb
+2026-12-14 16:27:41,227 - INFO - Stored in directory: /root/.cache/pip/wheels/70/4a/46/1309fc853b8d395e60bafaf1b6df7845bdd82c95fd59dd8d2b
+2026-12-14 16:27:41,229 - INFO - Successfully built docopt
+2026-12-14 16:27:41,299 - INFO - Installing collected packages: schema, py-cpuinfo, docopt, distlib, wrapt, urllib3, unidecode, typing-extensions, types-setuptools, tomlkit, tomli, tabulate, six, pyyaml, pyflakes, pycodestyle, py, pluggy, platformdirs, pathspec, packaging, nodeenv, mypy-extensions, mccabe, MarkupSafe, lazy-object-proxy, isort, iniconfig, idna, identify, gprof2dot, filelock, execnet, coverage, contributors-txt, colorama, click, charset_normalizer, chardet, cfgv, certifi, cachetools, requests, python-discovery, pyproject-api, mypy, jinja2, incremental, flake8, exceptiongroup, click-default-group, cli-ui, black, astroid, virtualenv, towncrier, tbump, pytest, flake8-typing-imports, coveralls, tox, pytest-timeout, pytest-profiling, pytest-forked, pytest-cov, pytest-benchmark, pre-commit, pytest-xdist
+2026-12-14 16:27:43,797 - INFO - 
+2026-12-14 16:27:43,802 - INFO - Successfully installed MarkupSafe-3.0.4 astroid-2.12.13 black-22.6.0 cachetools-6.2.6 certifi-2026.11.20 cfgv-3.4.0 chardet-5.2.0 charset_normalizer-3.5.3 cli-ui-0.19.0 click-8.1.8 click-default-group-1.2.4 colorama-0.4.6 contributors-txt-1.1.3 coverage-6.5.0 coveralls-3.3.1 distlib-0.4.5 docopt-0.6.2 exceptiongroup-1.3.2 execnet-2.1.2 filelock-3.19.1 flake8-5.0.4 flake8-typing-imports-1.13.0 gprof2dot-2025.4.14 identify-2.6.15 idna-3.20 incremental-24.11.0 iniconfig-2.1.0 isort-5.10.1 jinja2-3.1.6 lazy-object-proxy-1.12.0 mccabe-0.7.0 mypy-0.971 mypy-extensions-1.1.0 nodeenv-1.11.1 packaging-26.3 pathspec-1.1.1 platformdirs-4.4.0 pluggy-1.6.0 pre-commit-2.21.0 py-1.11.0 py-cpuinfo-9.0.0 pycodestyle-2.9.1 pyflakes-2.5.0 pyproject-api-1.9.1 pytest-7.4.4 pytest-benchmark-4.0.0 pytest-cov-3.0.0 pytest-forked-1.6.0 pytest-profiling-1.8.1 pytest-timeout-2.4.0 pytest-xdist-2.5.0 python-discovery-1.9.13 pyyaml-6.0.3 requests-2.32.5 schema-0.7.8 six-1.17.0 tabulate-0.9.0 tbump-6.9.0 tomli-2.5.0 tomlkit-0.15.3 towncrier-22.12.0 tox-4.30.3 types-setuptools-81.0.0.20260209 typing-extensions-4.16.0 unidecode-1.4.0 urllib3-2.6.3 virtualenv-21.15.14 wrapt-1.17.3
+2026-12-14 16:27:43,803 - INFO - WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+2026-12-14 16:27:44,313 - INFO - + rm /root/requirements.txt
+2026-12-14 16:27:44,314 - INFO - + conda activate testbed
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate testbed
++ '[' -n '' ']'
++ local ask_conda
+2026-12-14 16:27:44,315 - INFO - ++ PS1='(testbed) '
+++ __conda_exe shell.posix activate testbed
+2026-12-14 16:27:44,315 - INFO - ++ /opt/miniconda3/bin/conda shell.posix activate testbed
+2026-12-14 16:27:44,401 - INFO - + ask_conda='PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\'''
++ eval 'PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\'''
+++ PS1='(testbed) '
+++ export PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ export CONDA_SHLVL=2
+++ CONDA_SHLVL=2
+++ export 'CONDA_PROMPT_MODIFIER=(testbed) '
+++ CONDA_PROMPT_MODIFIER='(testbed) '
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
+2026-12-14 16:28:08,924 - INFO - ---> Removed intermediate container bfa04c01bc76
+2026-12-14 16:28:08,925 - INFO - ---> aca3f61d177c
+2026-12-14 16:28:08,925 - INFO - Step 6/7 : WORKDIR /testbed/
+2026-12-14 16:28:08,925 - INFO - 
+2026-12-14 16:28:09,634 - INFO - ---> Running in affffbeb20b7
+2026-12-14 16:28:13,211 - INFO - ---> Removed intermediate container affffbeb20b7
+2026-12-14 16:28:13,211 - INFO - ---> 544739e43016
+2026-12-14 16:28:13,211 - INFO - Step 7/7 : RUN echo "source /opt/miniconda3/etc/profile.d/conda.sh && conda activate testbed" > /root/.bashrc
+2026-12-14 16:28:13,211 - INFO - 
+2026-12-14 16:28:13,226 - INFO - ---> Running in ae641773042e
+2026-12-14 16:28:17,149 - INFO - ---> Removed intermediate container ae641773042e
+2026-12-14 16:28:17,149 - INFO - ---> e1b3b222d3a1
+2026-12-14 16:28:17,152 - INFO - Successfully built e1b3b222d3a1
+2026-12-14 16:28:17,158 - INFO - Successfully tagged sweb.env.py.x86_64.b70be1b28e254d81bab6a9:latest
+2026-12-14 16:28:17,158 - INFO - Image built successfully!

@@ -1,0 +1,13 @@
+diff --git a/extra/get_issues.py b/extra/get_issues.py
+index c264b26..986713a 100644
+--- a/extra/get_issues.py
++++ b/extra/get_issues.py
+@@ -33,7 +33,7 @@ def get_issues():
+ def main(args):
+     cachefile = py.path.local(args.cache)
+     if not cachefile.exists() or args.refresh:
+-        issues = get_issues()
++        issues = get_issues() if issues_url else []
+         cachefile.write(json.dumps(issues))
+     else:
+         issues = json.loads(cachefile.read())

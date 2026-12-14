@@ -1,0 +1,13 @@
+diff --git a/sphinx/ext/napoleon/__init__.py b/sphinx/ext/napoleon/__init__.py
+index e2ff543..db6a94c 100644
+--- a/sphinx/ext/napoleon/__init__.py
++++ b/sphinx/ext/napoleon/__init__.py
+@@ -377,7 +377,7 @@ def _process_docstring(app: Sphinx, what: str, name: str, obj: Any,
+         .. note:: `lines` is modified *in place*
+ 
+     """
+-    result_lines = lines
++    result_lines = lines[:]
+     docstring = None  # type: GoogleDocstring
+     if app.config.napoleon_numpy_docstring:
+         docstring = NumpyDocstring(result_lines, app.config, app, what, name,

@@ -1,0 +1,103 @@
+2026-12-14 20:15:13,791 - INFO - Environment image sweb.env.py.x86_64.a0efca7a0fe6719dbf65c2:latest found for mwaskom__seaborn-3010
+Building instance image sweb.eval.x86_64.mwaskom__seaborn-3010:latest for mwaskom__seaborn-3010
+2026-12-14 20:16:14,539 - INFO - Creating container for mwaskom__seaborn-3010...
+2026-12-14 20:16:14,641 - INFO - Container for mwaskom__seaborn-3010 created: e3888dcbbda3f0eff776de44bb937ed6702138392d4fa6dfdfb86a2d0c2c4bda
+2026-12-14 20:16:14,813 - INFO - Container for mwaskom__seaborn-3010 started: e3888dcbbda3f0eff776de44bb937ed6702138392d4fa6dfdfb86a2d0c2c4bda
+2026-12-14 20:16:14,813 - INFO - Intermediate patch for mwaskom__seaborn-3010 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/mwaskom__seaborn-3010/patch.diff, now applying to container...
+2026-12-14 20:16:14,947 - INFO - >>>>> Applied Patch:
+Checking patch seaborn/_core/plot.py...
+Checking patch seaborn/regression.py...
+Applied patch seaborn/_core/plot.py cleanly.
+Applied patch seaborn/regression.py cleanly.
+
+2026-12-14 20:16:15,069 - INFO - Git diff before:
+diff --git a/seaborn/_core/plot.py b/seaborn/_core/plot.py
+index 2ac220b..41c93a4 100644
+--- a/seaborn/_core/plot.py
++++ b/seaborn/_core/plot.py
+@@ -324,7 +324,6 @@ class Plot:
+ 
+     @property
+     def _variables(self) -> list[str]:
+-
+         variables = (
+             list(self._data.frame)
+             + list(self._pair_spec.get("variables", []))
+@@ -1563,7 +1562,6 @@ class Plotter:
+         schema: list[tuple[
+             tuple[str, str | int], list[str], tuple[list, list[str]]
+         ]] = []
+-        schema = []
+         for var in legend_vars:
+             var_legend = scales[var]._legend
+             if var_legend is not None:
+diff --git a/seaborn/regression.py b/seaborn/regression.py
+index a6b1087..c3720a6 100644
+--- a/seaborn/regression.py
++++ b/seaborn/regression.py
+@@ -399,13 +399,7 @@ class _RegressionPlotter(_LinearPlotter):
+             if "alpha" in kws:
+                 ci_kws["alpha"] = kws["alpha"]
+             ci_kws["linewidth"] = mpl.rcParams["lines.linewidth"] * 1.75
+-            kws.setdefault("s", 50)
+-
+-            xs, ys, cis = self.estimate_data
+-            if [ci for ci in cis if ci is not None]:
+-                for x, ci in zip(xs, cis):
+-                    ax.plot([x, x], ci, **ci_kws)
+-            ax.scatter(xs, ys, **kws)
++            kws.setdefault
+ 
+     def lineplot(self, ax, kws):
+         """Draw the model."""
+2026-12-14 20:16:15,069 - INFO - Eval script for mwaskom__seaborn-3010 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/mwaskom__seaborn-3010/eval.sh; copying to container...
+2026-12-14 20:16:18,211 - INFO - Test runtime: 3.05 seconds
+2026-12-14 20:16:18,212 - INFO - Test output for mwaskom__seaborn-3010 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/mwaskom__seaborn-3010/test_output.txt
+2026-12-14 20:16:18,297 - INFO - Git diff after:
+diff --git a/seaborn/_core/plot.py b/seaborn/_core/plot.py
+index 2ac220b..41c93a4 100644
+--- a/seaborn/_core/plot.py
++++ b/seaborn/_core/plot.py
+@@ -324,7 +324,6 @@ class Plot:
+ 
+     @property
+     def _variables(self) -> list[str]:
+-
+         variables = (
+             list(self._data.frame)
+             + list(self._pair_spec.get("variables", []))
+@@ -1563,7 +1562,6 @@ class Plotter:
+         schema: list[tuple[
+             tuple[str, str | int], list[str], tuple[list, list[str]]
+         ]] = []
+-        schema = []
+         for var in legend_vars:
+             var_legend = scales[var]._legend
+             if var_legend is not None:
+diff --git a/seaborn/regression.py b/seaborn/regression.py
+index a6b1087..c3720a6 100644
+--- a/seaborn/regression.py
++++ b/seaborn/regression.py
+@@ -399,13 +399,7 @@ class _RegressionPlotter(_LinearPlotter):
+             if "alpha" in kws:
+                 ci_kws["alpha"] = kws["alpha"]
+             ci_kws["linewidth"] = mpl.rcParams["lines.linewidth"] * 1.75
+-            kws.setdefault("s", 50)
+-
+-            xs, ys, cis = self.estimate_data
+-            if [ci for ci in cis if ci is not None]:
+-                for x, ci in zip(xs, cis):
+-                    ax.plot([x, x], ci, **ci_kws)
+-            ax.scatter(xs, ys, **kws)
++            kws.setdefault
+ 
+     def lineplot(self, ax, kws):
+         """Draw the model."""
+2026-12-14 20:16:18,297 - INFO - Grading answer for mwaskom__seaborn-3010...
+2026-12-14 20:16:18,298 - INFO - report: {'mwaskom__seaborn-3010': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['tests/_stats/test_regression.py::TestPolyFit::test_missing_data']}, 'PASS_TO_PASS': {'success': ['tests/_stats/test_regression.py::TestPolyFit::test_no_grouper', 'tests/_stats/test_regression.py::TestPolyFit::test_one_grouper'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for mwaskom__seaborn-3010: resolved: False
+2026-12-14 20:16:18,298 - INFO - Attempting to stop container sweb.eval.mwaskom__seaborn-3010.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv...
+2026-12-14 20:16:33,478 - INFO - Attempting to remove container sweb.eval.mwaskom__seaborn-3010.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv...
+2026-12-14 20:16:33,543 - INFO - Container sweb.eval.mwaskom__seaborn-3010.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv removed.
+2026-12-14 20:16:33,543 - INFO - Attempting to remove image sweb.eval.x86_64.mwaskom__seaborn-3010:latest...
+2026-12-14 20:16:35,943 - INFO - Image sweb.eval.x86_64.mwaskom__seaborn-3010:latest removed.

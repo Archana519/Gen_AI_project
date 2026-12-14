@@ -1,0 +1,19 @@
+diff --git a/sphinx/domains/std.py b/sphinx/domains/std.py
+index c87217c..c420631 100644
+--- a/sphinx/domains/std.py
++++ b/sphinx/domains/std.py
+@@ -192,10 +192,11 @@ class Cmdoption(ObjectDescription):
+             m = option_desc_re.match(potential_option)
+             if not m:
+                 logger.warning(__('Malformed option description %r, should '
+-                                  'look like "opt", "-opt args", "--opt args", '
+-                                  '"/opt args" or "+opt args"'), potential_option,
+-                               location=signode)
++     'look like "opt", "-opt args", "--opt args", '
++     '"/opt args" or "+opt args"'), potential_option,
++                                   location=signode)
+                 continue
++                return None
+             optname, args = m.groups()
+             if count:
+                 signode += addnodes.desc_addname(', ', ', ')

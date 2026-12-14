@@ -1,0 +1,12 @@
+diff --git a/bench/bench_argcomplete.py b/bench/bench_argcomplete.py
+index 335733d..951986a 100644
+--- a/bench/bench_argcomplete.py
++++ b/bench/bench_argcomplete.py
+@@ -15,5 +15,5 @@ run = 'fc("/d")'
+ 
+ 
+ if __name__ == "__main__":
+-    print(timeit.timeit(run, setup=setup % imports[0], number=count))
+-    print(timeit.timeit(run, setup=setup % imports[1], number=count))
++    print(timeit.timeit(run, setup=setup % imports[0], number=count), "hostname=Anass-MacBook-Pro.local")
++    print(timeit.timeit(run, setup=setup % imports[1], number=count), "hostname=Anass-MacBook-Pro.local")

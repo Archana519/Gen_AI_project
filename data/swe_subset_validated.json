@@ -1,0 +1,26 @@
+{
+ "instance_ids": [
+  "mwaskom__seaborn-3190",
+  "pytest-dev__pytest-7220",
+  "sphinx-doc__sphinx-8713",
+  "sympy__sympy-17655",
+  "mwaskom__seaborn-3010",
+  "pytest-dev__pytest-6116",
+  "sympy__sympy-17022",
+  "mwaskom__seaborn-3407",
+  "pytest-dev__pytest-5227",
+  "sympy__sympy-13915",
+  "mwaskom__seaborn-2848",
+  "pytest-dev__pytest-7432",
+  "sympy__sympy-21612",
+  "pytest-dev__pytest-8365",
+  "sympy__sympy-24152",
+  "pytest-dev__pytest-7168",
+  "sympy__sympy-15345",
+  "pytest-dev__pytest-9359",
+  "sympy__sympy-23262",
+  "pytest-dev__pytest-5413"
+ ],
+ "rule": "SWE-bench Lite instances with a single-file reference patch (<=30 lines) from pytest, seaborn, sphinx, sympy (and the earlier requests/pylint candidates), whose reference (gold) patch is resolved by the official harness in our locally built Docker environment; per-repo order shuffled with random.Random(42); repos taken round-robin (sorted) until 20.",
+ "n_gold_resolving_candidates": 30
+}

@@ -1,0 +1,17 @@
+diff --git a/requests/packages/urllib3/response.py b/requests/packages/urllib3/response.py
+index 7e0d47f..3798302 100644
+--- a/requests/packages/urllib3/response.py
++++ b/requests/packages/urllib3/response.py
+@@ -309,8 +309,10 @@ class HTTPResponse(io.IOBase):
+         elif hasattr(self._fp, "fileno"):
+             return self._fp.fileno()
+         else:
+-            raise IOError("The file-like object this HTTPResponse is wrapped "
+-                          "around has no file descriptor")
++            try:
++                return self._fp.fileno()
++            except socket.error as e:
++                raise ConnectionError(e)
+ 
+     def flush(self):
+         if self._fp is not None and hasattr(self._fp, 'flush'):

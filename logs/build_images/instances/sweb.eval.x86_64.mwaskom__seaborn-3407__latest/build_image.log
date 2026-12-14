@@ -1,0 +1,459 @@
+2026-12-14 16:21:58,124 - INFO - Building image sweb.eval.x86_64.mwaskom__seaborn-3407:latest
+Using dockerfile:
+FROM --platform=linux/x86_64 sweb.env.py.x86_64.a0efca7a0fe6719dbf65c2:latest
+
+COPY ./setup_repo.sh /root/
+RUN sed -i -e 's/\r$//' /root/setup_repo.sh
+RUN /bin/bash /root/setup_repo.sh
+
+WORKDIR /testbed/
+
+Adding (1) setup scripts to image build repo
+2026-12-14 16:21:58,125 - INFO - [SETUP SCRIPT] setup_repo.sh:
+#!/bin/bash
+set -euxo pipefail
+git clone -o origin  --single-branch https://github.com/mwaskom/seaborn /testbed
+chmod -R 777 /testbed
+cd /testbed
+git reset --hard 515286e02be3e4c0ff2ef4addb34a53c4a676ee4
+git remote remove origin
+TARGET_TIMESTAMP=$(git show -s --format=%ci 515286e02be3e4c0ff2ef4addb34a53c4a676ee4)
+git tag -l | while read tag; do TAG_COMMIT=$(git rev-list -n 1 "$tag"); TAG_TIME=$(git show -s --format=%ci "$TAG_COMMIT"); if [[ "$TAG_TIME" > "$TARGET_TIMESTAMP" ]]; then git tag -d "$tag"; fi; done
+git reflog expire --expire=now --all
+git gc --prune=now --aggressive
+AFTER_TIMESTAMP=$(date -d "$TARGET_TIMESTAMP + 1 second" '+%Y-%m-%d %H:%M:%S')
+COMMIT_COUNT=$(git log --oneline --all --since="$AFTER_TIMESTAMP" | wc -l)
+[ "$COMMIT_COUNT" -eq 0 ] || exit 1
+source /opt/miniconda3/bin/activate
+conda activate testbed
+echo "Current environment: $CONDA_DEFAULT_ENV"
+python -m pip install -e .[dev]
+git config --global user.email setup@swebench.config
+git config --global user.name SWE-bench
+git commit --allow-empty -am SWE-bench
+
+2026-12-14 16:21:58,125 - INFO - Building docker image sweb.eval.x86_64.mwaskom__seaborn-3407:latest in logs/build_images/instances/sweb.eval.x86_64.mwaskom__seaborn-3407__latest with platform linux/x86_64
+2026-12-14 16:21:58,128 - INFO - Step 1/5 : FROM --platform=linux/x86_64 sweb.env.py.x86_64.a0efca7a0fe6719dbf65c2:latest
+2026-12-14 16:21:58,128 - INFO - 
+2026-12-14 16:21:58,133 - INFO - ---> c9aa876c5a22
+2026-12-14 16:21:58,133 - INFO - Step 2/5 : COPY ./setup_repo.sh /root/
+2026-12-14 16:21:58,133 - INFO - 
+2026-12-14 16:22:01,998 - INFO - ---> 99ea92a178cd
+2026-12-14 16:22:01,999 - INFO - Step 3/5 : RUN sed -i -e 's/\r$//' /root/setup_repo.sh
+2026-12-14 16:22:01,999 - INFO - 
+2026-12-14 16:22:02,014 - INFO - ---> Running in 9b0bfa1140c1
+2026-12-14 16:22:06,047 - INFO - ---> Removed intermediate container 9b0bfa1140c1
+2026-12-14 16:22:06,047 - INFO - ---> 55d4fae81c19
+2026-12-14 16:22:06,047 - INFO - Step 4/5 : RUN /bin/bash /root/setup_repo.sh
+2026-12-14 16:22:06,047 - INFO - 
+2026-12-14 16:22:06,066 - INFO - ---> Running in 32f2edda3ae3
+2026-12-14 16:22:06,155 - INFO - + git clone -o origin --single-branch https://github.com/mwaskom/seaborn /testbed
+2026-12-14 16:22:06,157 - INFO - Cloning into '/testbed'...
+2026-12-14 16:22:08,185 - INFO - + chmod -R 777 /testbed
+2026-12-14 16:22:08,189 - INFO - + cd /testbed
++ git reset --hard 515286e02be3e4c0ff2ef4addb34a53c4a676ee4
+2026-12-14 16:22:08,227 - INFO - HEAD is now at 515286e0 Improve handling of edge cases with nullable dtypes (#3394)
+2026-12-14 16:22:08,227 - INFO - + git remote remove origin
+2026-12-14 16:22:08,232 - INFO - ++ git show -s --format=%ci 515286e02be3e4c0ff2ef4addb34a53c4a676ee4
+2026-12-14 16:22:08,233 - INFO - + TARGET_TIMESTAMP='2023-06-19 20:52:44 -0400'
+2026-12-14 16:22:08,234 - INFO - + git tag -l
+2026-12-14 16:22:08,234 - INFO - + read tag
+2026-12-14 16:22:08,235 - INFO - ++ git rev-list -n 1 v0.1
+2026-12-14 16:22:08,237 - INFO - + TAG_COMMIT=27afe0120138b8e97e44608d46448c84dbf497ef
+2026-12-14 16:22:08,238 - INFO - ++ git show -s --format=%ci 27afe0120138b8e97e44608d46448c84dbf497ef
+2026-12-14 16:22:08,239 - INFO - + TAG_TIME='2013-10-28 15:56:51 -0700'
++ [[ 2013-10-28 15:56:51 -0700 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,240 - INFO - ++ git rev-list -n 1 v0.10.0
+2026-12-14 16:22:08,241 - INFO - + TAG_COMMIT=72d6c2ab8c2c538212eab50b3e32aea8d5a71caf
+2026-12-14 16:22:08,241 - INFO - ++ git show -s --format=%ci 72d6c2ab8c2c538212eab50b3e32aea8d5a71caf
+2026-12-14 16:22:08,243 - INFO - + TAG_TIME='2020-01-24 08:11:00 -0500'
++ [[ 2020-01-24 08:11:00 -0500 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,243 - INFO - ++ git rev-list -n 1 v0.10.0.rc0
+2026-12-14 16:22:08,245 - INFO - + TAG_COMMIT=7618fbd04b76f93fea5952339c1b374f42300dd1
+2026-12-14 16:22:08,245 - INFO - ++ git show -s --format=%ci 7618fbd04b76f93fea5952339c1b374f42300dd1
+2026-12-14 16:22:08,247 - INFO - + TAG_TIME='2020-01-22 16:07:21 -0500'
++ [[ 2020-01-22 16:07:21 -0500 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,249 - INFO - ++ git rev-list -n 1 v0.2.0
+2026-12-14 16:22:08,251 - INFO - + TAG_COMMIT=e569cb9cbb6eb49bddf1ef242d94f2cf4b0c85a5
+2026-12-14 16:22:08,251 - INFO - ++ git show -s --format=%ci e569cb9cbb6eb49bddf1ef242d94f2cf4b0c85a5
+2026-12-14 16:22:08,253 - INFO - + TAG_TIME='2013-12-23 11:50:05 -0800'
++ [[ 2013-12-23 11:50:05 -0800 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,253 - INFO - ++ git rev-list -n 1 v0.3.0
+2026-12-14 16:22:08,254 - INFO - + TAG_COMMIT=1187367d25c1c0245bd10508212d82cca513bb51
+2026-12-14 16:22:08,254 - INFO - ++ git show -s --format=%ci 1187367d25c1c0245bd10508212d82cca513bb51
+2026-12-14 16:22:08,256 - INFO - + TAG_TIME='2014-03-22 17:51:02 -0700'
++ [[ 2014-03-22 17:51:02 -0700 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,256 - INFO - ++ git rev-list -n 1 v0.3.1
+2026-12-14 16:22:08,258 - INFO - + TAG_COMMIT=b4af266604949b172737e02f359c311c09d6223b
+2026-12-14 16:22:08,258 - INFO - ++ git show -s --format=%ci b4af266604949b172737e02f359c311c09d6223b
+2026-12-14 16:22:08,260 - INFO - + TAG_TIME='2014-04-21 09:04:59 -0700'
++ [[ 2014-04-21 09:04:59 -0700 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,260 - INFO - ++ git rev-list -n 1 v0.4.0
+2026-12-14 16:22:08,261 - INFO - + TAG_COMMIT=0e4ceaf19da65be00ee812d1bc8b728f97ddf601
+2026-12-14 16:22:08,262 - INFO - ++ git show -s --format=%ci 0e4ceaf19da65be00ee812d1bc8b728f97ddf601
+2026-12-14 16:22:08,263 - INFO - + TAG_TIME='2014-09-02 21:35:08 -0700'
++ [[ 2014-09-02 21:35:08 -0700 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,263 - INFO - ++ git rev-list -n 1 v0.5.0
+2026-12-14 16:22:08,265 - INFO - + TAG_COMMIT=c4656289d1a9d34a8dc81edbaf497092b07f7056
+2026-12-14 16:22:08,265 - INFO - ++ git show -s --format=%ci c4656289d1a9d34a8dc81edbaf497092b07f7056
+2026-12-14 16:22:08,267 - INFO - + TAG_TIME='2014-11-14 10:34:01 -0800'
++ [[ 2014-11-14 10:34:01 -0800 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,267 - INFO - ++ git rev-list -n 1 v0.5.1
+2026-12-14 16:22:08,268 - INFO - + TAG_COMMIT=eb9cdb7c57636eb335f07aa4dade0155400f8fca
+2026-12-14 16:22:08,269 - INFO - ++ git show -s --format=%ci eb9cdb7c57636eb335f07aa4dade0155400f8fca
+2026-12-14 16:22:08,270 - INFO - + TAG_TIME='2014-11-22 12:51:34 -0800'
++ [[ 2014-11-22 12:51:34 -0800 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,270 - INFO - ++ git rev-list -n 1 v0.6.0
+2026-12-14 16:22:08,273 - INFO - + TAG_COMMIT=9664247bbe209dee807d3dff5b8c259236e5a66b
+++ git show -s --format=%ci 9664247bbe209dee807d3dff5b8c259236e5a66b
+2026-12-14 16:22:08,274 - INFO - + TAG_TIME='2015-06-29 07:51:08 -0700'
++ [[ 2015-06-29 07:51:08 -0700 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+++ git rev-list -n 1 v0.7.0
+2026-12-14 16:22:08,276 - INFO - + TAG_COMMIT=22a886b3563de4d9080ae21244bc5325a6fdf16a
+++ git show -s --format=%ci 22a886b3563de4d9080ae21244bc5325a6fdf16a
+2026-12-14 16:22:08,277 - INFO - + TAG_TIME='2016-01-24 19:54:14 -0800'
++ [[ 2016-01-24 19:54:14 -0800 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,277 - INFO - ++ git rev-list -n 1 v0.7.1
+2026-12-14 16:22:08,279 - INFO - + TAG_COMMIT=b618cc745060b18f55e3d7140c64535fe0c70c4c
+2026-12-14 16:22:08,280 - INFO - ++ git show -s --format=%ci b618cc745060b18f55e3d7140c64535fe0c70c4c
+2026-12-14 16:22:08,281 - INFO - + TAG_TIME='2016-06-04 19:22:35 -0700'
++ [[ 2016-06-04 19:22:35 -0700 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+++ git rev-list -n 1 v0.8.0
+2026-12-14 16:22:08,283 - INFO - + TAG_COMMIT=9a7d8367d54b3f1197320aaa0654a5b38df465aa
+2026-12-14 16:22:08,283 - INFO - ++ git show -s --format=%ci 9a7d8367d54b3f1197320aaa0654a5b38df465aa
+2026-12-14 16:22:08,284 - INFO - + TAG_TIME='2017-07-08 18:40:57 -0400'
++ [[ 2017-07-08 18:40:57 -0400 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,285 - INFO - ++ git rev-list -n 1 v0.8.1
+2026-12-14 16:22:08,288 - INFO - + TAG_COMMIT=9aba35ced1a9ad9c9c66006d623d9f93d76f7796
+2026-12-14 16:22:08,288 - INFO - ++ git show -s --format=%ci 9aba35ced1a9ad9c9c66006d623d9f93d76f7796
+2026-12-14 16:22:08,290 - INFO - + TAG_TIME='2017-09-03 12:21:28 -0400'
++ [[ 2017-09-03 12:21:28 -0400 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,290 - INFO - ++ git rev-list -n 1 v0.9.0
+2026-12-14 16:22:08,291 - INFO - + TAG_COMMIT=3eb463a2cd32db196b6e71d1f72d64057804ed76
+2026-12-14 16:22:08,292 - INFO - ++ git show -s --format=%ci 3eb463a2cd32db196b6e71d1f72d64057804ed76
+2026-12-14 16:22:08,293 - INFO - + TAG_TIME='2018-07-16 16:26:23 -0400'
++ [[ 2018-07-16 16:26:23 -0400 > 2023-06-19 20:52:44 -0400 ]]
++ read tag
+2026-12-14 16:22:08,294 - INFO - + git reflog expire --expire=now --all
+2026-12-14 16:22:08,296 - INFO - + git gc --prune=now --aggressive
+2026-12-14 16:22:27,227 - INFO - ++ date -d '2023-06-19 20:52:44 -0400 + 1 second' '+%Y-%m-%d %H:%M:%S'
+2026-12-14 16:22:27,227 - INFO - + AFTER_TIMESTAMP='2023-06-20 00:52:45'
+2026-12-14 16:22:27,228 - INFO - ++ git log --oneline --all '--since=2023-06-20 00:52:45'
+2026-12-14 16:22:27,229 - INFO - ++ wc -l
+2026-12-14 16:22:27,230 - INFO - + COMMIT_COUNT=0
++ '[' 0 -eq 0 ']'
++ source /opt/miniconda3/bin/activate
+++ _CONDA_ROOT=/opt/miniconda3
+++ . /opt/miniconda3/etc/profile.d/conda.sh
+2026-12-14 16:22:27,230 - INFO - +++ export CONDA_EXE=/opt/miniconda3/bin/conda
++++ CONDA_EXE=/opt/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ '[' -z '' ']'
++++ export CONDA_SHLVL=0
++++ CONDA_SHLVL=0
++++ '[' -n '' ']'
+2026-12-14 16:22:27,231 - INFO - +++++ dirname /opt/miniconda3/bin/conda
+2026-12-14 16:22:27,232 - INFO - ++++ dirname /opt/miniconda3/bin
+2026-12-14 16:22:27,233 - INFO - +++ PATH=/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export PATH
++++ '[' -z '' ']'
++++ PS1=
+2026-12-14 16:22:27,233 - INFO - ++ conda activate
+++ local cmd=activate
+++ case "$cmd" in
+++ __conda_activate activate
+2026-12-14 16:22:27,233 - INFO - ++ '[' -n '' ']'
+++ local ask_conda
+2026-12-14 16:22:27,233 - INFO - +++ PS1=
++++ __conda_exe shell.posix activate
+2026-12-14 16:22:27,233 - INFO - +++ /opt/miniconda3/bin/conda shell.posix activate
+2026-12-14 16:22:27,320 - INFO - ++ ask_conda='PS1='\''(base) '\''
+export PATH='\''/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+++ eval 'PS1='\''(base) '\''
+export PATH='\''/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
++++ PS1='(base) '
++++ export PATH=/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ PATH=/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export CONDA_PREFIX=/opt/miniconda3
++++ CONDA_PREFIX=/opt/miniconda3
++++ export CONDA_SHLVL=1
++++ CONDA_SHLVL=1
++++ export CONDA_DEFAULT_ENV=base
++++ CONDA_DEFAULT_ENV=base
++++ export 'CONDA_PROMPT_MODIFIER=(base) '
++++ CONDA_PROMPT_MODIFIER='(base) '
++++ export CONDA_EXE=/opt/miniconda3/bin/conda
++++ CONDA_EXE=/opt/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+++ __conda_hashr
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
+2026-12-14 16:22:27,320 - INFO - + conda activate testbed
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate testbed
++ '[' -n '' ']'
++ local ask_conda
+2026-12-14 16:22:27,320 - INFO - ++ PS1='(base) '
+++ __conda_exe shell.posix activate testbed
+2026-12-14 16:22:27,321 - INFO - ++ /opt/miniconda3/bin/conda shell.posix activate testbed
+2026-12-14 16:22:27,424 - INFO - + ask_conda='PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3/envs/testbed'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''testbed'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\''
+export CONDA_PREFIX_1='\''/opt/miniconda3'\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
++ eval 'PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3/envs/testbed'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''testbed'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\''
+export CONDA_PREFIX_1='\''/opt/miniconda3'\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+++ PS1='(testbed) '
+++ export PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ export CONDA_PREFIX=/opt/miniconda3/envs/testbed
+++ CONDA_PREFIX=/opt/miniconda3/envs/testbed
+++ export CONDA_SHLVL=2
+++ CONDA_SHLVL=2
+++ export CONDA_DEFAULT_ENV=testbed
+++ CONDA_DEFAULT_ENV=testbed
+++ export 'CONDA_PROMPT_MODIFIER=(testbed) '
+++ CONDA_PROMPT_MODIFIER='(testbed) '
+++ export CONDA_PREFIX_1=/opt/miniconda3
+++ CONDA_PREFIX_1=/opt/miniconda3
+++ export CONDA_EXE=/opt/miniconda3/bin/conda
+++ CONDA_EXE=/opt/miniconda3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++ __conda_hashr
+2026-12-14 16:22:27,424 - INFO - + '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
+2026-12-14 16:22:27,424 - INFO - + echo 'Current environment: testbed'
+2026-12-14 16:22:27,424 - INFO - + python -m pip install -e '.[dev]'
+2026-12-14 16:22:27,424 - INFO - Current environment: testbed
+2026-12-14 16:22:27,625 - INFO - Obtaining file:///testbed
+2026-12-14 16:22:27,627 - INFO - Installing build dependencies: started
+2026-12-14 16:22:28,091 - INFO - Installing build dependencies: finished with status 'done'
+2026-12-14 16:22:28,092 - INFO - Checking if build backend supports build_editable: started
+2026-12-14 16:22:28,168 - INFO - Checking if build backend supports build_editable: finished with status 'done'
+2026-12-14 16:22:28,170 - INFO - Getting requirements to build editable: started
+2026-12-14 16:22:28,232 - INFO - Getting requirements to build editable: finished with status 'done'
+2026-12-14 16:22:28,234 - INFO - Preparing editable metadata (pyproject.toml): started
+2026-12-14 16:22:28,298 - INFO - Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-14 16:22:28,308 - INFO - Requirement already satisfied: numpy!=1.24.0,>=1.20 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from seaborn==0.13.0.dev0) (1.25.2)
+2026-12-14 16:22:28,308 - INFO - Requirement already satisfied: pandas>=1.2 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from seaborn==0.13.0.dev0) (2.0.0)
+2026-12-14 16:22:28,309 - INFO - Requirement already satisfied: matplotlib!=3.6.1,>=3.3 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from seaborn==0.13.0.dev0) (3.7.2)
+2026-12-14 16:22:28,310 - INFO - Requirement already satisfied: pytest in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from seaborn==0.13.0.dev0) (8.4.2)
+2026-12-14 16:22:28,391 - INFO - Collecting pytest-cov (from seaborn==0.13.0.dev0)
+2026-12-14 16:22:28,426 - INFO - Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+2026-12-14 16:22:28,496 - INFO - Collecting pytest-xdist (from seaborn==0.13.0.dev0)
+2026-12-14 16:22:28,525 - INFO - Downloading pytest_xdist-3.8.0-py3-none-any.whl.metadata (3.0 kB)
+2026-12-14 16:22:28,573 - INFO - Collecting flake8 (from seaborn==0.13.0.dev0)
+2026-12-14 16:22:28,599 - INFO - Downloading flake8-7.3.0-py2.py3-none-any.whl.metadata (3.8 kB)
+2026-12-14 16:22:28,776 - INFO - Collecting mypy (from seaborn==0.13.0.dev0)
+2026-12-14 16:22:28,797 - INFO - Downloading mypy-1.19.1-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.2 kB)
+2026-12-14 16:22:28,849 - INFO - Collecting pandas-stubs (from seaborn==0.13.0.dev0)
+2026-12-14 16:22:28,871 - INFO - Downloading pandas_stubs-2.2.2.240807-py3-none-any.whl.metadata (10 kB)
+2026-12-14 16:22:28,938 - INFO - Collecting pre-commit (from seaborn==0.13.0.dev0)
+2026-12-14 16:22:28,962 - INFO - Downloading pre_commit-4.3.0-py2.py3-none-any.whl.metadata (1.2 kB)
+2026-12-14 16:22:29,000 - INFO - Collecting flit (from seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,024 - INFO - Downloading flit-4.2.0-py3-none-any.whl.metadata (4.0 kB)
+2026-12-14 16:22:29,029 - INFO - Requirement already satisfied: contourpy>=1.0.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (1.1.0)
+2026-12-14 16:22:29,030 - INFO - Requirement already satisfied: cycler>=0.10 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (0.11.0)
+2026-12-14 16:22:29,030 - INFO - Requirement already satisfied: fonttools>=4.22.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (4.42.1)
+2026-12-14 16:22:29,030 - INFO - Requirement already satisfied: kiwisolver>=1.0.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (1.4.5)
+2026-12-14 16:22:29,031 - INFO - Requirement already satisfied: packaging>=20.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (23.1)
+2026-12-14 16:22:29,031 - INFO - Requirement already satisfied: pillow>=6.2.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (10.0.0)
+2026-12-14 16:22:29,031 - INFO - Requirement already satisfied: pyparsing<3.1,>=2.3.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (3.0.9)
+2026-12-14 16:22:29,031 - INFO - Requirement already satisfied: python-dateutil>=2.7 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (2.8.2)
+2026-12-14 16:22:29,032 - INFO - Requirement already satisfied: importlib-resources>=3.2.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (6.0.1)
+2026-12-14 16:22:29,045 - INFO - Requirement already satisfied: zipp>=3.1.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from importlib-resources>=3.2.0->matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (3.16.2)
+2026-12-14 16:22:29,063 - INFO - Requirement already satisfied: pytz>=2020.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from pandas>=1.2->seaborn==0.13.0.dev0) (2023.3.post1)
+2026-12-14 16:22:29,063 - INFO - Requirement already satisfied: tzdata>=2022.1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from pandas>=1.2->seaborn==0.13.0.dev0) (2023.1)
+2026-12-14 16:22:29,067 - INFO - Requirement already satisfied: six>=1.5 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from python-dateutil>=2.7->matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0) (1.16.0)
+2026-12-14 16:22:29,103 - INFO - Collecting mccabe<0.8.0,>=0.7.0 (from flake8->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,123 - INFO - Downloading mccabe-0.7.0-py2.py3-none-any.whl.metadata (5.0 kB)
+2026-12-14 16:22:29,156 - INFO - Collecting pycodestyle<2.15.0,>=2.14.0 (from flake8->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,180 - INFO - Downloading pycodestyle-2.14.0-py2.py3-none-any.whl.metadata (4.5 kB)
+2026-12-14 16:22:29,215 - INFO - Collecting pyflakes<3.5.0,>=3.4.0 (from flake8->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,236 - INFO - Downloading pyflakes-3.4.0-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-14 16:22:29,271 - INFO - Collecting flit_core>=4.2.0 (from flit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,298 - INFO - Downloading flit_core-4.2.0-py3-none-any.whl.metadata (910 bytes)
+2026-12-14 16:22:29,339 - INFO - Collecting requests (from flit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,359 - INFO - Downloading requests-2.32.5-py3-none-any.whl.metadata (4.9 kB)
+2026-12-14 16:22:29,399 - INFO - Collecting docutils (from flit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,424 - INFO - Downloading docutils-0.23.1-py3-none-any.whl.metadata (15 kB)
+2026-12-14 16:22:29,459 - INFO - Collecting tomli-w (from flit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,480 - INFO - Downloading tomli_w-1.2.0-py3-none-any.whl.metadata (5.7 kB)
+2026-12-14 16:22:29,484 - INFO - Requirement already satisfied: pip in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from flit->seaborn==0.13.0.dev0) (26.0.1)
+2026-12-14 16:22:29,485 - INFO - Requirement already satisfied: typing_extensions>=4.6.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from mypy->seaborn==0.13.0.dev0) (4.16.0)
+2026-12-14 16:22:29,516 - INFO - Collecting mypy_extensions>=1.0.0 (from mypy->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,536 - INFO - Downloading mypy_extensions-1.1.0-py3-none-any.whl.metadata (1.1 kB)
+2026-12-14 16:22:29,568 - INFO - Collecting pathspec>=0.9.0 (from mypy->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,593 - INFO - Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+2026-12-14 16:22:29,597 - INFO - Requirement already satisfied: tomli>=1.1.0 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from mypy->seaborn==0.13.0.dev0) (2.5.0)
+2026-12-14 16:22:29,744 - INFO - Collecting librt>=0.6.2 (from mypy->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,769 - INFO - Downloading librt-0.16.0-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (1.3 kB)
+2026-12-14 16:22:29,814 - INFO - Collecting types-pytz>=2022.1.1 (from pandas-stubs->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,840 - INFO - Downloading types_pytz-2025.2.0.20251108-py3-none-any.whl.metadata (1.7 kB)
+2026-12-14 16:22:29,873 - INFO - Collecting cfgv>=2.0.0 (from pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:29,904 - INFO - Downloading cfgv-3.4.0-py2.py3-none-any.whl.metadata (8.5 kB)
+2026-12-14 16:22:29,982 - INFO - Collecting identify>=1.0.0 (from pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,008 - INFO - Downloading identify-2.6.15-py2.py3-none-any.whl.metadata (4.4 kB)
+2026-12-14 16:22:30,047 - INFO - Collecting nodeenv>=0.11.1 (from pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,071 - INFO - Downloading nodeenv-1.11.1-py2.py3-none-any.whl.metadata (41 kB)
+2026-12-14 16:22:30,131 - INFO - Collecting pyyaml>=5.1 (from pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,153 - INFO - Downloading pyyaml-6.0.3-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+2026-12-14 16:22:30,211 - INFO - Collecting virtualenv>=20.10.0 (from pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,235 - INFO - Downloading virtualenv-21.15.14-py3-none-any.whl.metadata (4.1 kB)
+2026-12-14 16:22:30,274 - INFO - Collecting distlib<1,>=0.4.3 (from virtualenv>=20.10.0->pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,297 - INFO - Downloading distlib-0.4.5-py2.py3-none-any.whl.metadata (5.3 kB)
+2026-12-14 16:22:30,339 - INFO - Collecting filelock<=3.19.1,>=3.19.1 (from virtualenv>=20.10.0->pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,365 - INFO - Downloading filelock-3.19.1-py3-none-any.whl.metadata (2.1 kB)
+2026-12-14 16:22:30,403 - INFO - Collecting packaging>=20.0 (from matplotlib!=3.6.1,>=3.3->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,433 - INFO - Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-12-14 16:22:30,469 - INFO - Collecting platformdirs<5,>=4.4 (from virtualenv>=20.10.0->pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,489 - INFO - Downloading platformdirs-4.4.0-py3-none-any.whl.metadata (12 kB)
+2026-12-14 16:22:30,523 - INFO - Collecting python-discovery>=1.6.1 (from virtualenv>=20.10.0->pre-commit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,543 - INFO - Downloading python_discovery-1.9.13-py3-none-any.whl.metadata (4.2 kB)
+2026-12-14 16:22:30,553 - INFO - Requirement already satisfied: exceptiongroup>=1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from pytest->seaborn==0.13.0.dev0) (1.3.2)
+2026-12-14 16:22:30,553 - INFO - Requirement already satisfied: iniconfig>=1 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from pytest->seaborn==0.13.0.dev0) (2.1.0)
+2026-12-14 16:22:30,554 - INFO - Requirement already satisfied: pluggy<2,>=1.5 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from pytest->seaborn==0.13.0.dev0) (1.6.0)
+2026-12-14 16:22:30,554 - INFO - Requirement already satisfied: pygments>=2.7.2 in /opt/miniconda3/envs/testbed/lib/python3.9/site-packages (from pytest->seaborn==0.13.0.dev0) (2.21.0)
+2026-12-14 16:22:30,966 - INFO - Collecting coverage>=7.10.6 (from coverage[toml]>=7.10.6->pytest-cov->seaborn==0.13.0.dev0)
+2026-12-14 16:22:30,989 - INFO - Downloading coverage-7.10.7-cp39-cp39-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.9 kB)
+2026-12-14 16:22:31,028 - INFO - Collecting execnet>=2.1 (from pytest-xdist->seaborn==0.13.0.dev0)
+2026-12-14 16:22:31,048 - INFO - Downloading execnet-2.1.2-py3-none-any.whl.metadata (2.9 kB)
+2026-12-14 16:22:31,178 - INFO - Collecting charset_normalizer<4,>=2 (from requests->flit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:31,200 - INFO - Downloading charset_normalizer-3.5.3-cp39-cp39-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-14 16:22:31,237 - INFO - Collecting idna<4,>=2.5 (from requests->flit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:31,263 - INFO - Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-14 16:22:31,343 - INFO - Collecting urllib3<3,>=1.21.1 (from requests->flit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:31,365 - INFO - Downloading urllib3-2.6.3-py3-none-any.whl.metadata (6.9 kB)
+2026-12-14 16:22:31,401 - INFO - Collecting certifi>=2017.4.17 (from requests->flit->seaborn==0.13.0.dev0)
+2026-12-14 16:22:31,420 - INFO - Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-14 16:22:31,444 - INFO - Downloading flake8-7.3.0-py2.py3-none-any.whl (57 kB)
+2026-12-14 16:22:31,467 - INFO - Downloading mccabe-0.7.0-py2.py3-none-any.whl (7.3 kB)
+2026-12-14 16:22:31,488 - INFO - Downloading pycodestyle-2.14.0-py2.py3-none-any.whl (31 kB)
+2026-12-14 16:22:31,512 - INFO - Downloading pyflakes-3.4.0-py2.py3-none-any.whl (63 kB)
+2026-12-14 16:22:31,533 - INFO - Downloading flit-4.2.0-py3-none-any.whl (53 kB)
+2026-12-14 16:22:31,553 - INFO - Downloading flit_core-4.2.0-py3-none-any.whl (48 kB)
+2026-12-14 16:22:31,573 - INFO - Downloading docutils-0.23.1-py3-none-any.whl (634 kB)
+2026-12-14 16:22:31,582 - INFO - ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 635.0/635.0 kB 91.7 MB/s  0:00:00
+2026-12-14 16:22:31,582 - INFO - 
+2026-12-14 16:22:31,604 - INFO - Downloading mypy-1.19.1-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (13.5 MB)
+2026-12-14 16:22:31,727 - INFO - ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.5/13.5 MB 112.0 MB/s  0:00:00
+2026-12-14 16:22:31,750 - INFO - Downloading librt-0.16.0-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (515 kB)
+2026-12-14 16:22:31,785 - INFO - Downloading mypy_extensions-1.1.0-py3-none-any.whl (5.0 kB)
+2026-12-14 16:22:31,810 - INFO - Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+2026-12-14 16:22:31,837 - INFO - Downloading pandas_stubs-2.2.2.240807-py3-none-any.whl (157 kB)
+2026-12-14 16:22:31,859 - INFO - Downloading types_pytz-2025.2.0.20251108-py3-none-any.whl (10 kB)
+2026-12-14 16:22:31,880 - INFO - Downloading pre_commit-4.3.0-py2.py3-none-any.whl (220 kB)
+2026-12-14 16:22:31,904 - INFO - Downloading cfgv-3.4.0-py2.py3-none-any.whl (7.2 kB)
+2026-12-14 16:22:31,926 - INFO - Downloading identify-2.6.15-py2.py3-none-any.whl (99 kB)
+2026-12-14 16:22:31,950 - INFO - Downloading nodeenv-1.11.1-py2.py3-none-any.whl (34 kB)
+2026-12-14 16:22:31,973 - INFO - Downloading pyyaml-6.0.3-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (750 kB)
+2026-12-14 16:22:31,979 - INFO - ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 750.8/750.8 kB 122.4 MB/s  0:00:00
+2026-12-14 16:22:31,980 - INFO - 
+2026-12-14 16:22:31,999 - INFO - Downloading virtualenv-21.15.14-py3-none-any.whl (5.8 MB)
+2026-12-14 16:22:32,049 - INFO - ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.8/5.8 MB 114.3 MB/s  0:00:00
+2026-12-14 16:22:32,071 - INFO - Downloading distlib-0.4.5-py2.py3-none-any.whl (474 kB)
+2026-12-14 16:22:32,105 - INFO - Downloading filelock-3.19.1-py3-none-any.whl (15 kB)
+2026-12-14 16:22:32,130 - INFO - Downloading platformdirs-4.4.0-py3-none-any.whl (18 kB)
+2026-12-14 16:22:32,151 - INFO - Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-12-14 16:22:32,176 - INFO - Downloading python_discovery-1.9.13-py3-none-any.whl (101 kB)
+2026-12-14 16:22:32,203 - INFO - Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+2026-12-14 16:22:32,225 - INFO - Downloading coverage-7.10.7-cp39-cp39-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (246 kB)
+2026-12-14 16:22:32,248 - INFO - Downloading pytest_xdist-3.8.0-py3-none-any.whl (46 kB)
+2026-12-14 16:22:32,277 - INFO - Downloading execnet-2.1.2-py3-none-any.whl (40 kB)
+2026-12-14 16:22:32,303 - INFO - Downloading requests-2.32.5-py3-none-any.whl (64 kB)
+2026-12-14 16:22:32,326 - INFO - Downloading charset_normalizer-3.5.3-cp39-cp39-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (264 kB)
+2026-12-14 16:22:32,354 - INFO - Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-14 16:22:32,383 - INFO - Downloading urllib3-2.6.3-py3-none-any.whl (131 kB)
+2026-12-14 16:22:32,411 - INFO - Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-14 16:22:32,433 - INFO - Downloading tomli_w-1.2.0-py3-none-any.whl (6.7 kB)
+2026-12-14 16:22:32,484 - INFO - Building wheels for collected packages: seaborn
+2026-12-14 16:22:32,484 - INFO - Building editable for seaborn (pyproject.toml): started
+2026-12-14 16:22:32,557 - INFO - Building editable for seaborn (pyproject.toml): finished with status 'done'
+2026-12-14 16:22:32,558 - INFO - Created wheel for seaborn: filename=seaborn-0.13.0.dev0-py3-none-any.whl size=3911 sha256=5f324471a9f3e2343ab942d64fbc3411fea6e08d2ad9fe5b380903c7e05d7fdc
+2026-12-14 16:22:32,558 - INFO - Stored in directory: /tmp/pip-ephem-wheel-cache-v2qwbrle/wheels/7d/66/67/70d1ee2124ccf21d601c352e25cdca10f611f7c8b3f9ffb9e4
+2026-12-14 16:22:32,561 - INFO - Successfully built seaborn
+2026-12-14 16:22:32,624 - INFO - Installing collected packages: distlib, urllib3, types-pytz, tomli-w, pyyaml, pyflakes, pycodestyle, platformdirs, pathspec, packaging, nodeenv, mypy_extensions, mccabe, librt, idna, identify, flit_core, filelock, execnet, docutils, coverage, charset_normalizer, cfgv, certifi, requests, python-discovery, pandas-stubs, mypy, flake8, virtualenv, seaborn, pytest-xdist, pytest-cov, flit, pre-commit
+2026-12-14 16:22:32,861 - INFO - Attempting uninstall: packaging
+2026-12-14 16:22:32,861 - INFO - Found existing installation: packaging 23.1
+2026-12-14 16:22:32,863 - INFO - Uninstalling packaging-23.1:
+2026-12-14 16:22:32,871 - INFO - Successfully uninstalled packaging-23.1
+2026-12-14 16:22:34,458 - INFO - 
+2026-12-14 16:22:34,463 - INFO - Successfully installed certifi-2026.11.20 cfgv-3.4.0 charset_normalizer-3.5.3 coverage-7.10.7 distlib-0.4.5 docutils-0.23.1 execnet-2.1.2 filelock-3.19.1 flake8-7.3.0 flit-4.2.0 flit_core-4.2.0 identify-2.6.15 idna-3.20 librt-0.16.0 mccabe-0.7.0 mypy-1.19.1 mypy_extensions-1.1.0 nodeenv-1.11.1 packaging-26.3 pandas-stubs-2.2.2.240807 pathspec-1.1.1 platformdirs-4.4.0 pre-commit-4.3.0 pycodestyle-2.14.0 pyflakes-3.4.0 pytest-cov-7.1.0 pytest-xdist-3.8.0 python-discovery-1.9.13 pyyaml-6.0.3 requests-2.32.5 seaborn-0.13.0.dev0 tomli-w-1.2.0 types-pytz-2025.2.0.20251108 urllib3-2.6.3 virtualenv-21.15.14
+2026-12-14 16:22:34,464 - INFO - WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+2026-12-14 16:22:34,663 - INFO - + git config --global user.email setup@swebench.config
+2026-12-14 16:22:34,664 - INFO - + git config --global user.name SWE-bench
+2026-12-14 16:22:34,666 - INFO - + git commit --allow-empty -am SWE-bench
+2026-12-14 16:22:34,683 - INFO - [master 5284962c] SWE-bench
+2026-12-14 16:22:41,497 - INFO - ---> Removed intermediate container 32f2edda3ae3
+2026-12-14 16:22:41,498 - INFO - ---> 582ad3c3a62f
+2026-12-14 16:22:41,498 - INFO - Step 5/5 : WORKDIR /testbed/
+2026-12-14 16:22:41,498 - INFO - 
+2026-12-14 16:22:41,634 - INFO - ---> Running in 9ce0423bb3c0
+2026-12-14 16:22:45,619 - INFO - ---> Removed intermediate container 9ce0423bb3c0
+2026-12-14 16:22:45,619 - INFO - ---> aaa7498c2050
+2026-12-14 16:22:45,621 - INFO - Successfully built aaa7498c2050
+2026-12-14 16:22:45,628 - INFO - Successfully tagged sweb.eval.x86_64.mwaskom__seaborn-3407:latest
+2026-12-14 16:22:45,628 - INFO - Image built successfully!

@@ -1,0 +1,51 @@
+2026-12-14 20:34:07,417 - INFO - Environment image sweb.env.py.x86_64.c795f4b88616b8462021ed:latest found for sympy__sympy-17022
+Building instance image sweb.eval.x86_64.sympy__sympy-17022:latest for sympy__sympy-17022
+2026-12-14 20:36:01,177 - INFO - Creating container for sympy__sympy-17022...
+2026-12-14 20:36:01,216 - INFO - Container for sympy__sympy-17022 created: 9655c81b5b0172821d8abe0505c366ff3448ec0041b4014f2588df961da6c3c7
+2026-12-14 20:36:01,371 - INFO - Container for sympy__sympy-17022 started: 9655c81b5b0172821d8abe0505c366ff3448ec0041b4014f2588df961da6c3c7
+2026-12-14 20:36:01,371 - INFO - Intermediate patch for sympy__sympy-17022 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-17022/patch.diff, now applying to container...
+2026-12-14 20:36:01,514 - INFO - >>>>> Applied Patch:
+Checking patch sympy/core/function.py...
+Applied patch sympy/core/function.py cleanly.
+
+2026-12-14 20:36:01,842 - INFO - Git diff before:
+diff --git a/sympy/core/function.py b/sympy/core/function.py
+index 980ba18c0..f3f2bfbcc 100644
+--- a/sympy/core/function.py
++++ b/sympy/core/function.py
+@@ -733,9 +733,6 @@ def _eval_nseries(self, x, n, logx):
+             nterms = int(nterms / cf)
+         for i in range(nterms):
+             g = self.taylor_term(i, arg, g)
+-            g = g.nseries(x, n=n, logx=logx)
+-            l.append(g)
+-        return Add(*l) + Order(x**n, x)
+ 
+     def fdiff(self, argindex=1):
+         """
+2026-12-14 20:36:01,843 - INFO - Eval script for sympy__sympy-17022 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-17022/eval.sh; copying to container...
+2026-12-14 20:36:05,778 - INFO - Test runtime: 3.85 seconds
+2026-12-14 20:36:05,778 - INFO - Test output for sympy__sympy-17022 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-17022/test_output.txt
+2026-12-14 20:36:05,849 - INFO - Git diff after:
+diff --git a/sympy/core/function.py b/sympy/core/function.py
+index 980ba18c0..f3f2bfbcc 100644
+--- a/sympy/core/function.py
++++ b/sympy/core/function.py
+@@ -733,9 +733,6 @@ def _eval_nseries(self, x, n, logx):
+             nterms = int(nterms / cf)
+         for i in range(nterms):
+             g = self.taylor_term(i, arg, g)
+-            g = g.nseries(x, n=n, logx=logx)
+-            l.append(g)
+-        return Add(*l) + Order(x**n, x)
+ 
+     def fdiff(self, argindex=1):
+         """
+2026-12-14 20:36:05,849 - INFO - Grading answer for sympy__sympy-17022...
+2026-12-14 20:36:05,850 - INFO - report: {'sympy__sympy-17022': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_NumPyPrinter']}, 'PASS_TO_PASS': {'success': ['test_numpy_piecewise_regression', 'test_PythonCodePrinter', 'test_MpmathPrinter', 'test_SciPyPrinter', 'test_pycode_reserved_words', 'test_printmethod', 'test_codegen_ast_nodes', 'test_issue_14283'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-17022: resolved: False
+2026-12-14 20:36:05,850 - INFO - Attempting to stop container sweb.eval.sympy__sympy-17022.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv...
+2026-12-14 20:36:21,055 - INFO - Attempting to remove container sweb.eval.sympy__sympy-17022.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv...
+2026-12-14 20:36:21,523 - INFO - Container sweb.eval.sympy__sympy-17022.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv removed.
+2026-12-14 20:36:21,524 - INFO - Attempting to remove image sweb.eval.x86_64.sympy__sympy-17022:latest...
+2026-12-14 20:36:24,693 - INFO - Image sweb.eval.x86_64.sympy__sympy-17022:latest removed.

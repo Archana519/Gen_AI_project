@@ -1,0 +1,23 @@
+diff --git a/seaborn/categorical.py b/seaborn/categorical.py
+index 7df91b0..8e5705b 100644
+--- a/seaborn/categorical.py
++++ b/seaborn/categorical.py
+@@ -4169,17 +4169,7 @@ class Beeswarm:
+ 
+             sep_needed = np.square(neighbors_r + r_i)
+ 
+-            # Good candidate does not overlap any of neighbors which means that
+-            # squared distance between candidate and any of the neighbors has
+-            # to be at least square of the summed radii
+-            good_candidate = np.all(sq_distances >= sep_needed)
+-
+-            if good_candidate:
+-                return xyr_i
+-
+-        raise RuntimeError(
+-            "No non-overlapping candidates found. This should not happen."
+-        )
++            # Good candidate does not
+ 
+     def add_gutters(self, points, center, log_scale=False):
+         """Stop points from extending beyond their territory."""

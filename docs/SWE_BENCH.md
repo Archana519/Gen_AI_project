@@ -91,3 +91,29 @@ compiled=True after 1 call (2316 tokens, 68 s); harness evaluation (151 s): **un
 applying edit within the 8000-token budget (5 calls). `multi` on `pylint-dev__pylint-7993`
 ran end to end (planner/coder/tester/coder/tester) but the SEARCH text never matched, so the
 patch was empty. Expect low absolute resolve rates (a few percent at best) from 1.5B/3B models.
+
+## Function-level edit format (`--edit-format function`)
+Motivation: with 1.5B/3B models the dominant failure is "SEARCH text not found" (the model cannot
+copy source lines verbatim). The `function` format never asks for verbatim copying of the old code.
+* Select with `python -m mascg.swe run --system single --edit-format function ...`
+  (default `searchreplace` is unchanged). Output goes to `results/swe/<model>/<system>_func/`
+  (`preds.jsonl`, `log.jsonl`); `model_name_or_path` is `<model>-<system>_func`.
+* Context: same BM25 localisation, but each function/method chunk is headed
+  `### FILE: src/_pytest/foo.py  FUNCTION: Class.method  (lines 120-158)` (qualified name via `ast`,
+  decorators included in the range) followed by its full source.
+* Answer format (one or more blocks):
+  ```
+  <<<<<<< FUNCTION path/to/file.py::Class.method
+  <complete new source of the function incl. decorators and def line>
+  >>>>>>> END
+  ```
+* Applier (`apply_function_edits`): parses the file with `ast`, finds the node by qualified name
+  (nested `Class.method` ok; a bare unique method name is also accepted), replaces lines
+  first-decorator..`end_lineno` with the dedented model text re-indented to the original def indent.
+  Rejected (and fed back to the Coder/Tester) if the name is unknown (error lists the valid names
+  from the context), the file does not `py_compile`, or the diff is empty. A new function can be
+  added with `path::NEW_FUNCTION_AFTER::ExistingName`. Parsing tolerates code fences, a missing
+  `END`, `./`/`a/`/`b/` path prefixes and a wrong directory when the basename is unique.
+* The Planner is asked to name `path::QualifiedName`; Budget, systems, round limits and
+  Planner/Tester roles are unchanged.
+* Unit tests: `python -m pytest -q tests/test_swe_function_edit.py`.

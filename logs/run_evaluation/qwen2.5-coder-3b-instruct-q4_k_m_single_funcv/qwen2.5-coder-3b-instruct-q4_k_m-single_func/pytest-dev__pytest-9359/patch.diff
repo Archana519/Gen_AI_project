@@ -1,0 +1,13 @@
+diff --git a/src/_pytest/assertion/rewrite.py b/src/_pytest/assertion/rewrite.py
+index 456681a..96e8b59 100644
+--- a/src/_pytest/assertion/rewrite.py
++++ b/src/_pytest/assertion/rewrite.py
+@@ -437,7 +437,7 @@ def _saferepr(obj: object) -> str:
+     JSON reprs.
+     """
+     maxsize = _get_maxsize_for_saferepr(util._config)
+-    return saferepr(obj, maxsize=maxsize).replace("\n", "\\n")
++    return saferepr(obj, maxsize=maxsize).replace("\n", "\\n").replace("\\n~", "\\n")
+ 
+ 
+ def _get_maxsize_for_saferepr(config: Optional[Config]) -> Optional[int]:

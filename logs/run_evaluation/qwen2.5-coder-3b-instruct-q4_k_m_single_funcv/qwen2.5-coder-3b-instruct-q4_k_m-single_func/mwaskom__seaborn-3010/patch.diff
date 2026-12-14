@@ -1,0 +1,39 @@
+diff --git a/seaborn/_core/plot.py b/seaborn/_core/plot.py
+index 2ac220b..41c93a4 100644
+--- a/seaborn/_core/plot.py
++++ b/seaborn/_core/plot.py
+@@ -324,7 +324,6 @@ class Plot:
+ 
+     @property
+     def _variables(self) -> list[str]:
+-
+         variables = (
+             list(self._data.frame)
+             + list(self._pair_spec.get("variables", []))
+@@ -1563,7 +1562,6 @@ class Plotter:
+         schema: list[tuple[
+             tuple[str, str | int], list[str], tuple[list, list[str]]
+         ]] = []
+-        schema = []
+         for var in legend_vars:
+             var_legend = scales[var]._legend
+             if var_legend is not None:
+diff --git a/seaborn/regression.py b/seaborn/regression.py
+index a6b1087..c3720a6 100644
+--- a/seaborn/regression.py
++++ b/seaborn/regression.py
+@@ -399,13 +399,7 @@ class _RegressionPlotter(_LinearPlotter):
+             if "alpha" in kws:
+                 ci_kws["alpha"] = kws["alpha"]
+             ci_kws["linewidth"] = mpl.rcParams["lines.linewidth"] * 1.75
+-            kws.setdefault("s", 50)
+-
+-            xs, ys, cis = self.estimate_data
+-            if [ci for ci in cis if ci is not None]:
+-                for x, ci in zip(xs, cis):
+-                    ax.plot([x, x], ci, **ci_kws)
+-            ax.scatter(xs, ys, **kws)
++            kws.setdefault
+ 
+     def lineplot(self, ax, kws):
+         """Draw the model."""

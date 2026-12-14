@@ -21,5 +21,7 @@ single agent ($p=\PSingleVsRouter{}$), while using 40\% fewer tokens than PCT an
 59\% fewer than PCT+RAG; its advantage over PCT+RAG is statistically
 significant ($p=\PMultiragVsRouter{}$). In this setting, role specialisation and
 retrieval did not outperform a single-agent baseline, and cost-aware routing
-offered a more token-efficient way to deploy a multi-agent team. The
+offered a more token-efficient way to deploy a multi-agent team. In extended
+experiments, a 3B model tied the team with the single agent on \NCommon{} tasks,
+and on a SWE-bench Lite subset of \NSwe{} issues no system resolved any issue. The
 application, evaluation harness and raw logs are publicly released.

@@ -1,0 +1,318 @@
+2026-12-14 20:21:08,437 - INFO - Building image sweb.env.py.x86_64.b7ce4be3b3c35f68c61248:latest
+Using dockerfile:
+FROM --platform=linux/x86_64 sweb.base.py.x86_64:latest
+
+COPY ./setup_env.sh /root/
+RUN sed -i -e 's/\r$//' /root/setup_env.sh
+RUN chmod +x /root/setup_env.sh
+RUN /bin/bash -c "source ~/.bashrc && /root/setup_env.sh"
+
+WORKDIR /testbed/
+
+# Automatically activate the testbed environment
+RUN echo "source /opt/miniconda3/etc/profile.d/conda.sh && conda activate testbed" > /root/.bashrc
+
+Adding (1) setup scripts to image build repo
+2026-12-14 20:21:08,437 - INFO - [SETUP SCRIPT] setup_env.sh:
+#!/bin/bash
+set -euxo pipefail
+source /opt/miniconda3/bin/activate
+conda create -n testbed python=3.9  -y
+conda activate testbed
+python -m pip install attrs==23.1.0 iniconfig==2.0.0 packaging==23.1 pluggy==0.13.1 py==1.11.0
+
+2026-12-14 20:21:08,438 - INFO - Building docker image sweb.env.py.x86_64.b7ce4be3b3c35f68c61248:latest in logs/build_images/env/sweb.env.py.x86_64.b7ce4be3b3c35f68c61248__latest with platform linux/x86_64
+2026-12-14 20:21:08,446 - INFO - Step 1/7 : FROM --platform=linux/x86_64 sweb.base.py.x86_64:latest
+2026-12-14 20:21:08,446 - INFO - 
+2026-12-14 20:21:08,457 - INFO - ---> 26a89e70b2be
+2026-12-14 20:21:08,457 - INFO - Step 2/7 : COPY ./setup_env.sh /root/
+2026-12-14 20:21:08,457 - INFO - 
+2026-12-14 20:21:10,915 - INFO - ---> 4a3750ede984
+2026-12-14 20:21:10,915 - INFO - Step 3/7 : RUN sed -i -e 's/\r$//' /root/setup_env.sh
+2026-12-14 20:21:10,916 - INFO - 
+2026-12-14 20:21:10,940 - INFO - ---> Running in 343a140545c3
+2026-12-14 20:21:13,635 - INFO - ---> Removed intermediate container 343a140545c3
+2026-12-14 20:21:13,635 - INFO - ---> 45f7e9e3a362
+2026-12-14 20:21:13,635 - INFO - Step 4/7 : RUN chmod +x /root/setup_env.sh
+2026-12-14 20:21:13,635 - INFO - 
+2026-12-14 20:21:13,660 - INFO - ---> Running in 66e36e484ef6
+2026-12-14 20:21:16,363 - INFO - ---> Removed intermediate container 66e36e484ef6
+2026-12-14 20:21:16,363 - INFO - ---> 609a456abd7c
+2026-12-14 20:21:16,363 - INFO - Step 5/7 : RUN /bin/bash -c "source ~/.bashrc && /root/setup_env.sh"
+2026-12-14 20:21:16,364 - INFO - 
+2026-12-14 20:21:16,395 - INFO - ---> Running in 4eb3e11d58ae
+2026-12-14 20:21:16,538 - INFO - + source /opt/miniconda3/bin/activate
+2026-12-14 20:21:16,539 - INFO - ++ _CONDA_ROOT=/opt/miniconda3
+++ . /opt/miniconda3/etc/profile.d/conda.sh
++++ export CONDA_EXE=/opt/miniconda3/bin/conda
++++ CONDA_EXE=/opt/miniconda3/bin/conda
+2026-12-14 20:21:16,539 - INFO - +++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ '[' -z '' ']'
++++ export CONDA_SHLVL=0
++++ CONDA_SHLVL=0
++++ '[' -n '' ']'
+2026-12-14 20:21:16,547 - INFO - +++++ dirname /opt/miniconda3/bin/conda
+2026-12-14 20:21:16,548 - INFO - ++++ dirname /opt/miniconda3/bin
+2026-12-14 20:21:16,549 - INFO - +++ PATH=/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export PATH
++++ '[' -z '' ']'
++++ PS1=
+++ conda activate
+++ local cmd=activate
+++ case "$cmd" in
+++ __conda_activate activate
+++ '[' -n '' ']'
+++ local ask_conda
+2026-12-14 20:21:16,551 - INFO - +++ PS1=
++++ __conda_exe shell.posix activate
+2026-12-14 20:21:16,555 - INFO - +++ /opt/miniconda3/bin/conda shell.posix activate
+2026-12-14 20:21:16,645 - INFO - ++ ask_conda='PS1='\''(base) '\''
+export PATH='\''/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+++ eval 'PS1='\''(base) '\''
+export PATH='\''/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
++++ PS1='(base) '
++++ export PATH=/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ PATH=/opt/miniconda3/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export CONDA_PREFIX=/opt/miniconda3
++++ CONDA_PREFIX=/opt/miniconda3
++++ export CONDA_SHLVL=1
++++ CONDA_SHLVL=1
++++ export CONDA_DEFAULT_ENV=base
++++ CONDA_DEFAULT_ENV=base
++++ export 'CONDA_PROMPT_MODIFIER=(base) '
++++ CONDA_PROMPT_MODIFIER='(base) '
++++ export CONDA_EXE=/opt/miniconda3/bin/conda
++++ CONDA_EXE=/opt/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+2026-12-14 20:21:16,645 - INFO - ++ __conda_hashr
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
+2026-12-14 20:21:16,645 - INFO - + conda create -n testbed python=3.9 -y
++ local cmd=create
++ case "$cmd" in
+2026-12-14 20:21:16,645 - INFO - + __conda_exe create -n testbed python=3.9 -y
+2026-12-14 20:21:16,645 - INFO - + /opt/miniconda3/bin/conda create -n testbed python=3.9 -y
+2026-12-14 20:21:17,039 - INFO - Channels:
+ - defaults
+ - conda-forge
+Platform: linux-64
+Collecting package metadata (repodata.json):
+2026-12-14 20:21:17,040 - INFO - ...working...
+2026-12-14 20:22:13,539 - INFO - done
+Solving environment: ...working...
+2026-12-14 20:22:15,341 - INFO - done
+2026-12-14 20:22:21,052 - INFO - ## Package Plan ##
+
+  environment location: /opt/miniconda3/envs/testbed
+
+  added / updated specs:
+    - python=3.9
+
+
+The following packages will be downloaded:
+
+    package                    |            build
+    ---------------------------|-----------------
+    _openmp_mutex-5.1          |           52_gnu           7 KB
+    bzip2-1.0.8                |       h5eee18b_6         262 KB
+    ca-certificates-2026.12.3  |       h59cdc77_0         110 KB
+    expat-2.10.0               |       h7354ed3_0          24 KB
+    ld_impl_linux-64-2.44      |       h9e0c5a2_3         725 KB
+    libexpat-2.10.0            |       h7354ed3_0         132 KB
+    libffi-3.4.8               |       h06d3fd0_3         137 KB
+    libgcc-15.2.0              |       h69a1729_8         803 KB
+    libgcc-ng-15.2.0           |       h166f726_8          28 KB
+    libnsl-2.0.0               |       h5eee18b_0          31 KB
+    libstdcxx-15.2.0           |       h39759b7_8         3.7 MB
+    libxcb-1.17.0              |       h9b100fa_0         430 KB
+    libzlib-1.3.2              |       h47b2149_0          60 KB
+    ncurses-6.6                |       hfaaeb4e_0         893 KB
+    openssl-3.5.10             |       h1b28b03_0         5.7 MB
+    pip-26.0.1                 |     pyhc872135_1         1.1 MB
+    pthread-stubs-0.3          |       h47b2149_2           7 KB
+    python-3.9.25              |       h0dcde21_1        23.0 MB
+    readline-8.3               |       hc2a1206_0         471 KB
+    setuptools-80.9.0          |   py39h06a4308_0         1.4 MB
+    sqlite-3.54.1              |       h795bf6d_0         1.3 MB
+    tk-8.6.15                  |       h54e0aa7_0         3.4 MB
+    tzdata-2026c               |       he532380_0         117 KB
+    wheel-0.45.1               |   py39h06a4308_0         114 KB
+    xorg-libx11-1.8.14         |       h65de747_0         820 KB
+    xorg-libxau-1.0.12         |       h9b100fa_0          13 KB
+    xorg-libxdmcp-1.1.5        |       h9b100fa_0          19 KB
+    xorg-xorgproto-2025.1      |       h47b2149_0         555 KB
+    xz-5.8.4                   |       h140a991_0         652 KB
+    zlib-1.3.2                 |       h47b2149_0          92 KB
+    ------------------------------------------------------------
+                                           Total:        46.0 MB
+
+The following NEW packages will be INSTALLED:
+
+  _libgcc_mutex      pkgs/main/linux-64::_libgcc_mutex-0.1-main 
+  _openmp_mutex      pkgs/main/linux-64::_openmp_mutex-5.1-52_gnu 
+  bzip2              pkgs/main/linux-64::bzip2-1.0.8-h5eee18b_6 
+  ca-certificates    pkgs/main/noarch::ca-certificates-2026.12.3-h59cdc77_0 
+  expat              pkgs/main/linux-64::expat-2.10.0-h7354ed3_0 
+  ld_impl_linux-64   pkgs/main/linux-64::ld_impl_linux-64-2.44-h9e0c5a2_3 
+  libexpat           pkgs/main/linux-64::libexpat-2.10.0-h7354ed3_0 
+  libffi             pkgs/main/linux-64::libffi-3.4.8-h06d3fd0_3 
+  libgcc             pkgs/main/linux-64::libgcc-15.2.0-h69a1729_8 
+  libgcc-ng          pkgs/main/linux-64::libgcc-ng-15.2.0-h166f726_8 
+  libnsl             pkgs/main/linux-64::libnsl-2.0.0-h5eee18b_0 
+  libstdcxx          pkgs/main/linux-64::libstdcxx-15.2.0-h39759b7_8 
+  libuuid            pkgs/main/linux-64::libuuid-1.41.5-h5eee18b_0 
+  libxcb             pkgs/main/linux-64::libxcb-1.17.0-h9b100fa_0 
+  libzlib            pkgs/main/linux-64::libzlib-1.3.2-h47b2149_0 
+  ncurses            pkgs/main/linux-64::ncurses-6.6-hfaaeb4e_0 
+  openssl            pkgs/main/linux-64::openssl-3.5.10-h1b28b03_0 
+  pip                pkgs/main/noarch::pip-26.0.1-pyhc872135_1 
+  pthread-stubs      pkgs/main/linux-64::pthread-stubs-0.3-h47b2149_2 
+  python             pkgs/main/linux-64::python-3.9.25-h0dcde21_1 
+  readline           pkgs/main/linux-64::readline-8.3-hc2a1206_0 
+  setuptools         pkgs/main/linux-64::setuptools-80.9.0-py39h06a4308_0 
+  sqlite             pkgs/main/linux-64::sqlite-3.54.1-h795bf6d_0 
+  tk                 pkgs/main/linux-64::tk-8.6.15-h54e0aa7_0 
+  tzdata             pkgs/main/noarch::tzdata-2026c-he532380_0 
+  wheel              pkgs/main/linux-64::wheel-0.45.1-py39h06a4308_0 
+  xorg-libx11        pkgs/main/linux-64::xorg-libx11-1.8.14-h65de747_0 
+  xorg-libxau        pkgs/main/linux-64::xorg-libxau-1.0.12-h9b100fa_0 
+  xorg-libxdmcp      pkgs/main/linux-64::xorg-libxdmcp-1.1.5-h9b100fa_0 
+  xorg-xorgproto     pkgs/main/linux-64::xorg-xorgproto-2025.1-h47b2149_0 
+  xz                 pkgs/main/linux-64::xz-5.8.4-h140a991_0 
+  zlib               pkgs/main/linux-64::zlib-1.3.2-h47b2149_0 
+
+
+
+Downloading and Extracting Packages: ...working... done
+Preparing transaction: ...working...
+2026-12-14 20:22:21,185 - INFO - done
+2026-12-14 20:22:21,185 - INFO - Verifying transaction: ...working...
+2026-12-14 20:22:22,004 - INFO - done
+2026-12-14 20:22:22,005 - INFO - Executing transaction: ...working...
+2026-12-14 20:22:23,164 - INFO - done
+2026-12-14 20:22:23,199 - INFO - #
+# To activate this environment, use
+#
+#     $ conda activate testbed
+#
+# To deactivate an active environment, use
+#
+#     $ conda deactivate
+2026-12-14 20:22:23,315 - INFO - + conda activate testbed
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate testbed
++ '[' -n '' ']'
++ local ask_conda
+2026-12-14 20:22:23,316 - INFO - ++ PS1='(base) '
+++ __conda_exe shell.posix activate testbed
+2026-12-14 20:22:23,316 - INFO - ++ /opt/miniconda3/bin/conda shell.posix activate testbed
+2026-12-14 20:22:23,403 - INFO - + ask_conda='PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3/envs/testbed'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''testbed'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\''
+export CONDA_PREFIX_1='\''/opt/miniconda3'\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+2026-12-14 20:22:23,404 - INFO - + eval 'PS1='\''(testbed) '\''
+export PATH='\''/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/opt/miniconda3/envs/testbed'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''testbed'\''
+export CONDA_PROMPT_MODIFIER='\''(testbed) '\''
+export CONDA_PREFIX_1='\''/opt/miniconda3'\''
+export CONDA_EXE='\''/opt/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/miniconda3/bin/python'\'''
+++ PS1='(testbed) '
+2026-12-14 20:22:23,404 - INFO - ++ export PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ PATH=/opt/miniconda3/envs/testbed/bin:/opt/miniconda3/condabin:/opt/miniconda3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ export CONDA_PREFIX=/opt/miniconda3/envs/testbed
+2026-12-14 20:22:23,404 - INFO - ++ CONDA_PREFIX=/opt/miniconda3/envs/testbed
+2026-12-14 20:22:23,404 - INFO - ++ export CONDA_SHLVL=2
+2026-12-14 20:22:23,404 - INFO - ++ CONDA_SHLVL=2
+2026-12-14 20:22:23,404 - INFO - ++ export CONDA_DEFAULT_ENV=testbed
+++ CONDA_DEFAULT_ENV=testbed
+++ export 'CONDA_PROMPT_MODIFIER=(testbed) '
+++ CONDA_PROMPT_MODIFIER='(testbed) '
+++ export CONDA_PREFIX_1=/opt/miniconda3
+++ CONDA_PREFIX_1=/opt/miniconda3
+++ export CONDA_EXE=/opt/miniconda3/bin/conda
+++ CONDA_EXE=/opt/miniconda3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
+++ CONDA_PYTHON_EXE=/opt/miniconda3/bin/python
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ python -m pip install attrs==23.1.0 iniconfig==2.0.0 packaging==23.1 pluggy==0.13.1 py==1.11.0
+2026-12-14 20:22:23,698 - INFO - Collecting attrs==23.1.0
+2026-12-14 20:22:23,738 - INFO - Downloading attrs-23.1.0-py3-none-any.whl.metadata (11 kB)
+2026-12-14 20:22:23,771 - INFO - Collecting iniconfig==2.0.0
+2026-12-14 20:22:23,792 - INFO - Downloading iniconfig-2.0.0-py3-none-any.whl.metadata (2.6 kB)
+2026-12-14 20:22:23,831 - INFO - Collecting packaging==23.1
+2026-12-14 20:22:23,857 - INFO - Downloading packaging-23.1-py3-none-any.whl.metadata (3.1 kB)
+2026-12-14 20:22:23,892 - INFO - Collecting pluggy==0.13.1
+2026-12-14 20:22:23,913 - INFO - Downloading pluggy-0.13.1-py2.py3-none-any.whl.metadata (15 kB)
+2026-12-14 20:22:23,941 - INFO - Collecting py==1.11.0
+2026-12-14 20:22:23,964 - INFO - Downloading py-1.11.0-py2.py3-none-any.whl.metadata (2.8 kB)
+2026-12-14 20:22:23,995 - INFO - Downloading attrs-23.1.0-py3-none-any.whl (61 kB)
+2026-12-14 20:22:24,021 - INFO - Downloading iniconfig-2.0.0-py3-none-any.whl (5.9 kB)
+2026-12-14 20:22:24,049 - INFO - Downloading packaging-23.1-py3-none-any.whl (48 kB)
+2026-12-14 20:22:24,070 - INFO - Downloading pluggy-0.13.1-py2.py3-none-any.whl (18 kB)
+2026-12-14 20:22:24,093 - INFO - Downloading py-1.11.0-py2.py3-none-any.whl (98 kB)
+2026-12-14 20:22:24,117 - INFO - Installing collected packages: py, pluggy, packaging, iniconfig, attrs
+2026-12-14 20:22:24,226 - INFO - 
+2026-12-14 20:22:24,227 - INFO - Successfully installed attrs-23.1.0 iniconfig-2.0.0 packaging-23.1 pluggy-0.13.1 py-1.11.0
+2026-12-14 20:22:24,227 - INFO - WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+2026-12-14 20:22:53,543 - INFO - ---> Removed intermediate container 4eb3e11d58ae
+2026-12-14 20:22:53,548 - INFO - ---> 0b3b46ee6749
+2026-12-14 20:22:53,548 - INFO - Step 6/7 : WORKDIR /testbed/
+2026-12-14 20:22:53,548 - INFO - 
+2026-12-14 20:22:53,894 - INFO - ---> Running in d107629bf12c
+2026-12-14 20:22:57,940 - INFO - ---> Removed intermediate container d107629bf12c
+2026-12-14 20:22:57,940 - INFO - ---> a0b4c04c8efc
+2026-12-14 20:22:57,944 - INFO - Step 7/7 : RUN echo "source /opt/miniconda3/etc/profile.d/conda.sh && conda activate testbed" > /root/.bashrc
+2026-12-14 20:22:57,944 - INFO - 
+2026-12-14 20:22:57,976 - INFO - ---> Running in 7563af7033c7
+2026-12-14 20:23:01,743 - INFO - ---> Removed intermediate container 7563af7033c7
+2026-12-14 20:23:01,743 - INFO - ---> 8d1b22a86509
+2026-12-14 20:23:01,752 - INFO - Successfully built 8d1b22a86509
+2026-12-14 20:23:01,758 - INFO - Successfully tagged sweb.env.py.x86_64.b7ce4be3b3c35f68c61248:latest
+2026-12-14 20:23:01,758 - INFO - Image built successfully!

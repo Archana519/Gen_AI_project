@@ -1,0 +1,28 @@
+diff --git a/src/_pytest/python_api.py b/src/_pytest/python_api.py
+index 52a91a9..f5274c5 100644
+--- a/src/_pytest/python_api.py
++++ b/src/_pytest/python_api.py
+@@ -307,22 +307,7 @@ class ApproxScalar(ApproxBase):
+ 
+         # Figure out what the relative tolerance should be.  ``self.rel`` is
+         # either None or a value specified by the user.  This is done after
+-        # we've made sure the user didn't ask for an absolute tolerance only,
+-        # because we don't want to raise errors about the relative tolerance if
+-        # we aren't even going to use it.
+-        relative_tolerance = set_default(
+-            self.rel, self.DEFAULT_RELATIVE_TOLERANCE
+-        ) * abs(self.expected)
+-
+-        if relative_tolerance < 0:
+-            raise ValueError(
+-                "relative tolerance can't be negative: {}".format(absolute_tolerance)
+-            )
+-        if math.isnan(relative_tolerance):
+-            raise ValueError("relative tolerance can't be NaN.")
+-
+-        # Return the larger of the relative and absolute tolerances.
+-        return max(relative_tolerance, absolute_tolerance)
++        # we've made sure the user didn't ask
+ 
+ 
+ class ApproxDecimal(ApproxScalar):

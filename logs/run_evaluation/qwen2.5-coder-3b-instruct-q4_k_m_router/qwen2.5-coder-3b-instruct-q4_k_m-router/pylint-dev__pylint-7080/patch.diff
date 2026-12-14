@@ -1,0 +1,13 @@
+diff --git a/pylint/checkers/classes/class_checker.py b/pylint/checkers/classes/class_checker.py
+index ba5edad..20eeda7 100644
+--- a/pylint/checkers/classes/class_checker.py
++++ b/pylint/checkers/classes/class_checker.py
+@@ -1069,7 +1069,7 @@ a metaclass class method.",
+         if cnode.type != "metaclass":
+             self._check_accessed_members(cnode, accessed)
+         # checks attributes are defined in an allowed method such as __init__
+-        if not self.linter.is_message_enabled("attribute-defined-outside-init"):
++        if not self.linter.is_message_enabled("attribute-defined-outside-init") or not self.linter.config.ignore-paths:
+             return
+         defining_methods = self.linter.config.defining_attr_methods
+         current_module = cnode.root()

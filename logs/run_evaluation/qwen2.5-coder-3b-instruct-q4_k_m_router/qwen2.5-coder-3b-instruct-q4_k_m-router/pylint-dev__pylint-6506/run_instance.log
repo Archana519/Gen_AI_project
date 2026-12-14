@@ -1,0 +1,87 @@
+2026-12-14 16:33:19,935 - INFO - Environment image sweb.env.py.x86_64.042cc8c7538a70394bfed6:latest found for pylint-dev__pylint-6506
+Building instance image sweb.eval.x86_64.pylint-dev__pylint-6506:latest for pylint-dev__pylint-6506
+2026-12-14 16:33:48,055 - INFO - Creating container for pylint-dev__pylint-6506...
+2026-12-14 16:33:48,074 - INFO - Container for pylint-dev__pylint-6506 created: 41bcd5c7ade5a3d9363c9b8469e082475e22307685150fa2ecf17e20721f3bb3
+2026-12-14 16:33:48,166 - INFO - Container for pylint-dev__pylint-6506 started: 41bcd5c7ade5a3d9363c9b8469e082475e22307685150fa2ecf17e20721f3bb3
+2026-12-14 16:33:48,167 - INFO - Intermediate patch for pylint-dev__pylint-6506 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_router/qwen2.5-coder-3b-instruct-q4_k_m-router/pylint-dev__pylint-6506/patch.diff, now applying to container...
+2026-12-14 16:33:48,251 - INFO - >>>>> Applied Patch:
+Checking patch pylint/config/config_initialization.py...
+Applied patch pylint/config/config_initialization.py cleanly.
+
+2026-12-14 16:33:48,383 - INFO - Git diff before:
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a7..a4a6ae8f 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -70,7 +70,7 @@ def _config_initialization(
+ 
+     # Now we parse any options from the command line, so they can override
+     # the configuration file
+-    parsed_args_list = linter._parse_command_line_configuration(args_list)
++    parsed_args_list = parsed_args_list = linter._parse_command_line_configuration(args_list)
+ 
+     # Check if there are any options that we do not recognize
+     unrecognized_options: list[str] = []
+@@ -79,10 +79,10 @@ def _config_initialization(
+             unrecognized_options.append(opt[2:])
+         elif opt.startswith("-"):
+             unrecognized_options.append(opt[1:])
+-    if unrecognized_options:
++    if unrecognized_options and parsed_args_list:
+         msg = ", ".join(unrecognized_options)
+         linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        raise _UnrecognizedOptionError(options=unrecognized_options, usage=self.cmdline_parser.usage)
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from
+@@ -103,4 +103,4 @@ def _config_initialization(
+ 
+     linter._parse_error_mode()
+ 
+-    return parsed_args_list
++    return parsed_args_list_list
+2026-12-14 16:33:48,383 - INFO - Eval script for pylint-dev__pylint-6506 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_router/qwen2.5-coder-3b-instruct-q4_k_m-router/pylint-dev__pylint-6506/eval.sh; copying to container...
+2026-12-14 16:33:51,666 - INFO - Test runtime: 3.24 seconds
+2026-12-14 16:33:51,667 - INFO - Test output for pylint-dev__pylint-6506 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_router/qwen2.5-coder-3b-instruct-q4_k_m-router/pylint-dev__pylint-6506/test_output.txt
+2026-12-14 16:33:51,715 - INFO - Git diff after:
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a7..a4a6ae8f 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -70,7 +70,7 @@ def _config_initialization(
+ 
+     # Now we parse any options from the command line, so they can override
+     # the configuration file
+-    parsed_args_list = linter._parse_command_line_configuration(args_list)
++    parsed_args_list = parsed_args_list = linter._parse_command_line_configuration(args_list)
+ 
+     # Check if there are any options that we do not recognize
+     unrecognized_options: list[str] = []
+@@ -79,10 +79,10 @@ def _config_initialization(
+             unrecognized_options.append(opt[2:])
+         elif opt.startswith("-"):
+             unrecognized_options.append(opt[1:])
+-    if unrecognized_options:
++    if unrecognized_options and parsed_args_list:
+         msg = ", ".join(unrecognized_options)
+         linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        raise _UnrecognizedOptionError(options=unrecognized_options, usage=self.cmdline_parser.usage)
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from
+@@ -103,4 +103,4 @@ def _config_initialization(
+ 
+     linter._parse_error_mode()
+ 
+-    return parsed_args_list
++    return parsed_args_list_list
+2026-12-14 16:33:51,715 - INFO - Grading answer for pylint-dev__pylint-6506...
+2026-12-14 16:33:51,719 - INFO - report: {'pylint-dev__pylint-6506': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['tests/config/test_config.py::test_unknown_option_name', 'tests/config/test_config.py::test_unknown_short_option_name']}, 'PASS_TO_PASS': {'success': [], 'failure': ['tests/config/test_config.py::test_can_read_toml_env_variable', 'tests/config/test_config.py::test_unknown_message_id', 'tests/config/test_config.py::test_unknown_confidence', 'tests/config/test_config.py::test_unknown_yes_no', 'tests/config/test_config.py::test_unknown_py_version', 'tests/config/test_config.py::test_short_verbose']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pylint-dev__pylint-6506: resolved: False
+2026-12-14 16:33:51,719 - INFO - Attempting to stop container sweb.eval.pylint-dev__pylint-6506.qwen2.5-coder-3b-instruct-q4_k_m_router...
+2026-12-14 16:34:06,844 - INFO - Attempting to remove container sweb.eval.pylint-dev__pylint-6506.qwen2.5-coder-3b-instruct-q4_k_m_router...
+2026-12-14 16:34:06,879 - INFO - Container sweb.eval.pylint-dev__pylint-6506.qwen2.5-coder-3b-instruct-q4_k_m_router removed.
+2026-12-14 16:34:06,879 - INFO - Attempting to remove image sweb.eval.x86_64.pylint-dev__pylint-6506:latest...
+2026-12-14 16:34:07,219 - INFO - Image sweb.eval.x86_64.pylint-dev__pylint-6506:latest removed.

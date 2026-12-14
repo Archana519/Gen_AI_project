@@ -1,0 +1,3 @@
+{"instance_id": "mwaskom__seaborn-3190", "model_name_or_path": "qwen2.5-coder-3b-instruct-q4_k_m-multi_func", "model_patch": ""}
+{"instance_id": "pytest-dev__pytest-7220", "model_name_or_path": "qwen2.5-coder-3b-instruct-q4_k_m-multi_func", "model_patch": ""}
+{"instance_id": "sphinx-doc__sphinx-8713", "model_name_or_path": "qwen2.5-coder-3b-instruct-q4_k_m-multi_func", "model_patch": ""}

@@ -1,0 +1,14 @@
+diff --git a/sympy/core/function.py b/sympy/core/function.py
+index 980ba18..f3f2bfb 100644
+--- a/sympy/core/function.py
++++ b/sympy/core/function.py
+@@ -733,9 +733,6 @@ def _eval_nseries(self, x, n, logx):
+             nterms = int(nterms / cf)
+         for i in range(nterms):
+             g = self.taylor_term(i, arg, g)
+-            g = g.nseries(x, n=n, logx=logx)
+-            l.append(g)
+-        return Add(*l) + Order(x**n, x)
+ 
+     def fdiff(self, argindex=1):
+         """

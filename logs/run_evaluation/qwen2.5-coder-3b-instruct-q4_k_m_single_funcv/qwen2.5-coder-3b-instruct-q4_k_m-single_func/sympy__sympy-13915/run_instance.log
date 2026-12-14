@@ -1,0 +1,103 @@
+2026-12-14 20:29:59,493 - INFO - Environment image sweb.env.py.x86_64.c795f4b88616b8462021ed:latest found for sympy__sympy-13915
+Building instance image sweb.eval.x86_64.sympy__sympy-13915:latest for sympy__sympy-13915
+2026-12-14 20:31:36,622 - INFO - Creating container for sympy__sympy-13915...
+2026-12-14 20:31:36,651 - INFO - Container for sympy__sympy-13915 created: 9fb315a794b683260eacda9effd4458a4bb80b9613a4364887eaca36a49edbbb
+2026-12-14 20:31:36,819 - INFO - Container for sympy__sympy-13915 started: 9fb315a794b683260eacda9effd4458a4bb80b9613a4364887eaca36a49edbbb
+2026-12-14 20:31:36,819 - INFO - Intermediate patch for sympy__sympy-13915 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-13915/patch.diff, now applying to container...
+2026-12-14 20:31:36,965 - INFO - >>>>> Applied Patch:
+Checking patch sympy/core/function.py...
+Applied patch sympy/core/function.py cleanly.
+
+2026-12-14 20:31:37,232 - INFO - Git diff before:
+diff --git a/sympy/core/function.py b/sympy/core/function.py
+index d14e2e295..45b103df7 100644
+--- a/sympy/core/function.py
++++ b/sympy/core/function.py
+@@ -670,35 +670,6 @@ def _eval_nseries(self, x, n, logx):
+                 series = term
+                 fact = S.One
+                 _x = Dummy('x')
+-                e = e.subs(x, _x)
+-                for i in range(n - 1):
+-                    i += 1
+-                    fact *= Rational(i)
+-                    e = e.diff(_x)
+-                    subs = e.subs(_x, S.Zero)
+-                    if subs is S.NaN:
+-                        # try to evaluate a limit if we have to
+-                        subs = e.limit(_x, S.Zero)
+-                    if subs.is_finite is False:
+-                        raise PoleError("Cannot expand %s around 0" % (self))
+-                    term = subs*(x**i)/fact
+-                    term = term.expand()
+-                    series += term
+-                return series + Order(x**n, x)
+-            return e1.nseries(x, n=n, logx=logx)
+-        arg = self.args[0]
+-        l = []
+-        g = None
+-        # try to predict a number of terms needed
+-        nterms = n + 2
+-        cf = Order(arg.as_leading_term(x), x).getn()
+-        if cf != 0:
+-            nterms = int(nterms / cf)
+-        for i in range(nterms):
+-            g = self.taylor_term(i, arg, g)
+-            g = g.nseries(x, n=n, logx=logx)
+-            l.append(g)
+-        return Add(*l) + Order(x**n, x)
+ 
+     def fdiff(self, argindex=1):
+         """
+2026-12-14 20:31:37,233 - INFO - Eval script for sympy__sympy-13915 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-13915/eval.sh; copying to container...
+2026-12-14 20:31:42,758 - INFO - Test runtime: 5.44 seconds
+2026-12-14 20:31:42,758 - INFO - Test output for sympy__sympy-13915 written to logs/run_evaluation/qwen2.5-coder-3b-instruct-q4_k_m_single_funcv/qwen2.5-coder-3b-instruct-q4_k_m-single_func/sympy__sympy-13915/test_output.txt
+2026-12-14 20:31:42,838 - INFO - Git diff after:
+diff --git a/sympy/core/function.py b/sympy/core/function.py
+index d14e2e295..45b103df7 100644
+--- a/sympy/core/function.py
++++ b/sympy/core/function.py
+@@ -670,35 +670,6 @@ def _eval_nseries(self, x, n, logx):
+                 series = term
+                 fact = S.One
+                 _x = Dummy('x')
+-                e = e.subs(x, _x)
+-                for i in range(n - 1):
+-                    i += 1
+-                    fact *= Rational(i)
+-                    e = e.diff(_x)
+-                    subs = e.subs(_x, S.Zero)
+-                    if subs is S.NaN:
+-                        # try to evaluate a limit if we have to
+-                        subs = e.limit(_x, S.Zero)
+-                    if subs.is_finite is False:
+-                        raise PoleError("Cannot expand %s around 0" % (self))
+-                    term = subs*(x**i)/fact
+-                    term = term.expand()
+-                    series += term
+-                return series + Order(x**n, x)
+-            return e1.nseries(x, n=n, logx=logx)
+-        arg = self.args[0]
+-        l = []
+-        g = None
+-        # try to predict a number of terms needed
+-        nterms = n + 2
+-        cf = Order(arg.as_leading_term(x), x).getn()
+-        if cf != 0:
+-            nterms = int(nterms / cf)
+-        for i in range(nterms):
+-            g = self.taylor_term(i, arg, g)
+-            g = g.nseries(x, n=n, logx=logx)
+-            l.append(g)
+-        return Add(*l) + Order(x**n, x)
+ 
+     def fdiff(self, argindex=1):
+         """
+2026-12-14 20:31:42,838 - INFO - Grading answer for sympy__sympy-13915...
+2026-12-14 20:31:42,841 - INFO - report: {'sympy__sympy-13915': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_Mul_does_not_cancel_infinities']}, 'PASS_TO_PASS': {'success': ['test_bug1', 'test_Symbol', 'test_arit0', 'test_pow2', 'test_pow3', 'test_mod_pow', 'test_pow_E', 'test_pow_issue_3516', 'test_pow_im', 'test_real_mul', 'test_ncmul', 'test_ncpow', 'test_powerbug', 'test_Mul_doesnt_expand_exp', 'test_Add_Mul_is_integer', 'test_Add_Mul_is_finite', 'test_Mul_is_even_odd', 'test_evenness_in_ternary_integer_product_with_even', 'test_oddness_in_ternary_integer_product_with_even', 'test_Mul_is_rational', 'test_Add_is_rational', 'test_Add_is_even_odd', 'test_Mul_is_negative_positive', 'test_Mul_is_negative_positive_2', 'test_Mul_is_nonpositive_nonnegative', 'test_Pow_is_zero', 'test_Mul_hermitian_antihermitian', 'test_Add_is_comparable', 'test_Mul_is_comparable', 'test_Pow_is_comparable', 'test_Add_is_positive_2', 'test_Add_is_irrational', 'test_issue_3531b', 'test_bug3', 'test_suppressed_evaluation', 'test_Add_as_coeff_mul', 'test_Pow_as_coeff_mul_doesnt_expand', 'test_issue_3514', 'test_make_args', 'test_issue_5126', 'test_Rational_as_content_primitive', 'test_Add_as_content_primitive', 'test_Mul_as_content_primitive', 'test_Pow_as_content_primitive', 'test_issue_5460', 'test_product_irrational', 'test_issue_5919', 'test_Mod_is_integer', 'test_issue_6001', 'test_polar', 'test_issue_6040', 'test_issue_6082', 'test_issue_6077', 'test_mul_flatten_oo', 'test_add_flatten', 'test_issue_5160_6087_6089_6090', 'test_float_int', 'test_issue_6611a', 'test_denest_add_mul', 'test_mul_zero_detection', 'test_Mul_with_zero_infinite', 'test_issue_8247_8354'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-13915: resolved: False
+2026-12-14 20:31:42,841 - INFO - Attempting to stop container sweb.eval.sympy__sympy-13915.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv...
+2026-12-14 20:31:58,027 - INFO - Attempting to remove container sweb.eval.sympy__sympy-13915.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv...
+2026-12-14 20:31:59,011 - INFO - Container sweb.eval.sympy__sympy-13915.qwen2.5-coder-3b-instruct-q4_k_m_single_funcv removed.
+2026-12-14 20:31:59,011 - INFO - Attempting to remove image sweb.eval.x86_64.sympy__sympy-13915:latest...
+2026-12-14 20:32:01,564 - INFO - Image sweb.eval.x86_64.sympy__sympy-13915:latest removed.

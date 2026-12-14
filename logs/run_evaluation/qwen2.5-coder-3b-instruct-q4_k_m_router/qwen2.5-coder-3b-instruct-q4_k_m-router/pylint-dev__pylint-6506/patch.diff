@@ -1,0 +1,32 @@
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a..a4a6ae8 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -70,7 +70,7 @@ def _config_initialization(
+ 
+     # Now we parse any options from the command line, so they can override
+     # the configuration file
+-    parsed_args_list = linter._parse_command_line_configuration(args_list)
++    parsed_args_list = parsed_args_list = linter._parse_command_line_configuration(args_list)
+ 
+     # Check if there are any options that we do not recognize
+     unrecognized_options: list[str] = []
+@@ -79,10 +79,10 @@ def _config_initialization(
+             unrecognized_options.append(opt[2:])
+         elif opt.startswith("-"):
+             unrecognized_options.append(opt[1:])
+-    if unrecognized_options:
++    if unrecognized_options and parsed_args_list:
+         msg = ", ".join(unrecognized_options)
+         linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        raise _UnrecognizedOptionError(options=unrecognized_options, usage=self.cmdline_parser.usage)
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from
+@@ -103,4 +103,4 @@ def _config_initialization(
+ 
+     linter._parse_error_mode()
+ 
+-    return parsed_args_list
++    return parsed_args_list_list

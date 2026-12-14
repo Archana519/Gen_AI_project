@@ -22,6 +22,9 @@ Future work will (i) repeat the protocol with larger open and hosted models, for
 which planning and retrieval may be more beneficial; (ii) enforce the budget as
 a hard cap by bounding each call's prompt and completion length; (iii) add
 generated edge-case tests to reduce visible-test overfitting; (iv) learn the
-escalation decision instead of relying on visible tests alone; and (v) extend
-the study to repository-level tasks such as SWE-bench Lite, which were not
-evaluated in this work.
+escalation decision instead of relying on visible tests alone; and (v) revisit
+repository-level repair with stronger models. In our extended experiments a
+3B model narrowed the gap between the team and the single agent (both
+\LgSinglePass{}\% on \NCommon{} tasks), and on a \NSwe{}-issue SWE-bench Lite subset no
+system resolved any issue, so the resolved rate could not separate the
+systems in our CPU-only setting.

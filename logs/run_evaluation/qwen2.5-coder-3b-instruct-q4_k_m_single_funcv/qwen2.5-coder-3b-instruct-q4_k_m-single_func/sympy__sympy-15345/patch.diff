@@ -1,0 +1,17 @@
+diff --git a/sympy/parsing/mathematica.py b/sympy/parsing/mathematica.py
+index 32dd300..3b622ed 100644
+--- a/sympy/parsing/mathematica.py
++++ b/sympy/parsing/mathematica.py
+@@ -136,6 +136,12 @@ def _initialize_class(cls):
+         d = cls._compile_dictionary(cls.CORRESPONDENCES)
+         cls.TRANSLATIONS.update(d)
+ 
++        # add 'Max' to the whitelist
++        cls.TRANSLATIONS['Max'] = {}
++        cls.TRANSLATIONS['Max']['fs'] = 'Max'
++        cls.TRANSLATIONS['Max']['args'] = ['x', 'y']
++        cls.TRANSLATIONS['Max']['pat'] = re.compile(r'Max\((\*x|\*y|[^,]+),\s*(\*x|\*y|[^,]+)\)')
++
+     def __init__(self, additional_translations=None):
+         self.translations = {}
+ 

@@ -61,7 +61,47 @@ Comparison (A vs.\ B) & A only & B only & $p$ \\
 \end{tabular}
 \end{table}
 
-ABLATION_PLACEHOLDER
+\subsection{Ablations}
+\textbf{Setup.} To find which components drive the team's cost and accuracy,
+we ran four ablations with the 1.5B model on the first \NAbl{} tasks of the
+main task list, under the same configured budget: PCT without the Planner (the
+Coder receives the task directly), PCT without the Tester (the Coder's first
+program is returned unchanged), and PCT+RAG retrieving $k{=}1$ or $k{=}3$ memory
+entries instead of the default $k{=}2$. Each ablation is compared with its parent
+configuration from the main run on exactly the same tasks
+(Table~\ref{tab:ablation}). Because the memory learns online in task order,
+the RAG ablations start from the same seed memory and see the same task
+sequence as the main run.
+
+\begin{table}[t]
+\centering
+\caption{Ablations (Qwen2.5-Coder-1.5B, first \NAbl{} tasks). pass@1 (\%), mean
+tokens per task, and an exact McNemar test against the parent configuration
+(tasks solved only by the parent / only by the ablation).}
+\label{tab:ablation}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+System & pass@1 & Tokens & vs.\ parent \\
+\midrule
+\csname @@input\endcsname table_ablation.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.} No ablation differs significantly from its parent
+(all $p\ge\AblPRagKone{}$), so these results indicate tendencies only.
+Removing the Planner did not reduce accuracy (\AblNoPlanPass{}\% vs.\
+\AblMultiPass{}\%) and cut the team's mean token use from \AblMultiTokens{} to
+\AblNoPlanTokens{}, so on these tasks the plan mainly added cost. Removing the
+Tester left pass@1 unchanged (\AblNoTestPass{}\%) at similar token use
+(\AblNoTestTokens{}), because the Tester's diagnoses rarely led to a different
+outcome than the Coder's first program. For retrieval, using fewer examples
+helped: $k{=}1$ reached \AblRagKonePass{}\% and $k{=}3$ \AblRagKthreePass{}\%,
+compared with \AblMultiRagPass{}\% for the default $k{=}2$. Every retrieval
+setting stayed below PCT without retrieval (\AblMultiPass{}\%) and the single
+agent (\AblSinglePass{}\%). This agrees with the main finding that, for a 1.5B
+model, longer retrieved contexts distract more than they help.
 
 \subsection{Repository-level tasks: SWE-bench Lite subset}
 \textbf{Setup.} To test whether the findings transfer to repository-level
@@ -122,3 +162,23 @@ repository-level repair feasible, and the resolved rate cannot discriminate
 between the systems. A meaningful repository-level comparison requires larger
 models, more issues and an evaluation environment in which all reference
 patches pass.
+
+\textbf{Follow-up: validated subset and function-level edits.} We tried to
+remove two of these obstacles. First, we built a second subset of
+\NSweV{} issues (pytest 8, sympy 7, seaborn 4, sphinx 1) in which every
+reference patch resolves the issue in our environment. Its instances were drawn
+from 30 gold-resolving candidates using a fixed per-repository shuffle (seed 42),
+taken round-robin across repositories. Second, because exact SEARCH text was the
+dominant failure, we added a function-level edit format: the Coder rewrites a
+whole function, which is located by its qualified name in the syntax tree. We
+also fixed a file filter that had excluded pytest's own source directory from
+localisation. With the 3B single agent, \SweVApplied{}/\NSweV{} patches applied
+and compiled, but none of the \SweVEvaluated{} evaluated patches resolved its
+issue (resolved \SweVResolved{}/\NSweV{}, mean \SweVTokens{} tokens). We also
+tried Qwen2.5-Coder-7B in the same setting on a small number of issues. On every
+attempted issue it copied the functions shown in its context, in the context's
+own format, until the 1{,}200-token output cap, instead of emitting an edit.
+Each attempt took about 15 minutes on our CPU, so we did not complete a 7B run.
+These follow-ups support the conclusion above: in our CPU-only setting, the
+limiting factor for repository-level repair is the base model's ability to
+produce a correct localised edit, not the orchestration around it.

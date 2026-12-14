@@ -164,5 +164,8 @@ memory is judged only by visible tests, so incorrect solutions can enter it,
 and the memory's state depends on task order. (v) The four McNemar tests are
 not corrected for multiple comparisons; the only significant result
 ($p=\PMultiragVsRouter{}$) remains significant under a Bonferroni correction.
-(vi) Repository-level benchmarks such as SWE-bench Lite were not implemented or
-evaluated, and the findings should not be generalised to them.
+(vi) The extended experiments (Section~\ref{sec:extended}) use subsets: the 3B
+run was stopped after \NCommon{} tasks, and the ablations cover the first \NAbl{} tasks.
+The SWE-bench Lite subsets contain \NSwe{} issues each. Their evaluation images were
+built locally, and no system resolved any issue, so the main findings should not be
+generalised to repository-level repair.

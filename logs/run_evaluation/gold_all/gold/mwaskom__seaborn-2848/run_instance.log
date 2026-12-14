@@ -1,0 +1,59 @@
+2026-12-14 16:18:28,435 - INFO - Environment image sweb.env.py.x86_64.a0efca7a0fe6719dbf65c2:latest found for mwaskom__seaborn-2848
+Building instance image sweb.eval.x86_64.mwaskom__seaborn-2848:latest for mwaskom__seaborn-2848
+2026-12-14 16:19:10,667 - INFO - Creating container for mwaskom__seaborn-2848...
+2026-12-14 16:19:10,689 - INFO - Container for mwaskom__seaborn-2848 created: d5096715420648bd00f35c73a443586a59ee58a5df93fcb60f811faf86777dca
+2026-12-14 16:19:10,769 - INFO - Container for mwaskom__seaborn-2848 started: d5096715420648bd00f35c73a443586a59ee58a5df93fcb60f811faf86777dca
+2026-12-14 16:19:10,770 - INFO - Intermediate patch for mwaskom__seaborn-2848 written to logs/run_evaluation/gold_all/gold/mwaskom__seaborn-2848/patch.diff, now applying to container...
+2026-12-14 16:19:10,853 - INFO - >>>>> Applied Patch:
+Checking patch seaborn/_oldcore.py...
+Applied patch seaborn/_oldcore.py cleanly.
+
+2026-12-14 16:19:10,931 - INFO - Git diff before:
+diff --git a/seaborn/_oldcore.py b/seaborn/_oldcore.py
+index c9218c1..8821a5d 100644
+--- a/seaborn/_oldcore.py
++++ b/seaborn/_oldcore.py
+@@ -149,6 +149,13 @@ class HueMapping(SemanticMapping):
+             # Use a value that's in the original data vector
+             value = self.lookup_table[key]
+         except KeyError:
++
++            if self.norm is None:
++                # Currently we only get here in scatterplot with hue_order,
++                # because scatterplot does not consider hue a grouping variable
++                # So unused hue levels are in the data, but not the lookup table
++                return (0, 0, 0, 0)
++
+             # Use the colormap to interpolate between existing datapoints
+             # (e.g. in the context of making a continuous legend)
+             try:
+2026-12-14 16:19:10,931 - INFO - Eval script for mwaskom__seaborn-2848 written to logs/run_evaluation/gold_all/gold/mwaskom__seaborn-2848/eval.sh; copying to container...
+2026-12-14 16:19:29,467 - INFO - Test runtime: 18.49 seconds
+2026-12-14 16:19:29,467 - INFO - Test output for mwaskom__seaborn-2848 written to logs/run_evaluation/gold_all/gold/mwaskom__seaborn-2848/test_output.txt
+2026-12-14 16:19:29,518 - INFO - Git diff after:
+diff --git a/seaborn/_oldcore.py b/seaborn/_oldcore.py
+index c9218c1..8821a5d 100644
+--- a/seaborn/_oldcore.py
++++ b/seaborn/_oldcore.py
+@@ -149,6 +149,13 @@ class HueMapping(SemanticMapping):
+             # Use a value that's in the original data vector
+             value = self.lookup_table[key]
+         except KeyError:
++
++            if self.norm is None:
++                # Currently we only get here in scatterplot with hue_order,
++                # because scatterplot does not consider hue a grouping variable
++                # So unused hue levels are in the data, but not the lookup table
++                return (0, 0, 0, 0)
++
+             # Use the colormap to interpolate between existing datapoints
+             # (e.g. in the context of making a continuous legend)
+             try:
+2026-12-14 16:19:29,519 - INFO - Grading answer for mwaskom__seaborn-2848...
+2026-12-14 16:19:29,520 - INFO - report: {'mwaskom__seaborn-2848': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['tests/test_relational.py::TestScatterPlotter::test_hue_order'], 'failure': []}, 'PASS_TO_PASS': {'success': ['tests/test_relational.py::TestRelationalPlotter::test_wide_df_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_df_with_nonnumeric_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_array_variables', 'tests/test_relational.py::TestRelationalPlotter::test_flat_array_variables', 'tests/test_relational.py::TestRelationalPlotter::test_flat_list_variables', 'tests/test_relational.py::TestRelationalPlotter::test_flat_series_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_list_of_series_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_list_of_arrays_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_list_of_list_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_dict_of_series_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_dict_of_arrays_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_dict_of_lists_variables', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_complex', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_vectors[series]', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_vectors[numpy]', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_vectors[list]', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_wide', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_hues', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_sizes', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_styles', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_stringy_numerics', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_data', 'tests/test_relational.py::TestRelationalPlotter::test_facet_variable_collision', 'tests/test_relational.py::TestRelationalPlotter::test_ax_kwarg_removal', 'tests/test_relational.py::TestLinePlotter::test_legend_data', 'tests/test_relational.py::TestLinePlotter::test_plot', 'tests/test_relational.py::TestLinePlotter::test_axis_labels', 'tests/test_relational.py::TestScatterPlotter::test_color', 'tests/test_relational.py::TestScatterPlotter::test_legend_data', 'tests/test_relational.py::TestScatterPlotter::test_plot', 'tests/test_relational.py::TestScatterPlotter::test_axis_labels', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_axes', 'tests/test_relational.py::TestScatterPlotter::test_literal_attribute_vectors', 'tests/test_relational.py::TestScatterPlotter::test_supplied_color_array', 'tests/test_relational.py::TestScatterPlotter::test_linewidths', 'tests/test_relational.py::TestScatterPlotter::test_size_norm_extrapolation', 'tests/test_relational.py::TestScatterPlotter::test_datetime_scale', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics0]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics1]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics2]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics3]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics4]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics5]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics6]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics7]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics8]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics9]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics10]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics11]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_smoke'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for mwaskom__seaborn-2848: resolved: True
+2026-12-14 16:19:29,520 - INFO - Attempting to stop container sweb.eval.mwaskom__seaborn-2848.gold_all...
+2026-12-14 16:19:44,667 - INFO - Attempting to remove container sweb.eval.mwaskom__seaborn-2848.gold_all...
+2026-12-14 16:19:44,689 - INFO - Container sweb.eval.mwaskom__seaborn-2848.gold_all removed.
+2026-12-14 16:19:44,689 - INFO - Attempting to remove image sweb.eval.x86_64.mwaskom__seaborn-2848:latest...
+2026-12-14 16:19:44,805 - INFO - Image sweb.eval.x86_64.mwaskom__seaborn-2848:latest removed.
