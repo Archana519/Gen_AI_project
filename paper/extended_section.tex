@@ -1,0 +1,124 @@
+\section{Extended Experiments}
+\label{sec:extended}
+
+We extend the main study in three directions: a second, larger model
+(model scale), ablations of the team's components, and a repository-level
+subset of SWE-bench Lite. All runs use the same harness, local CPU inference,
+greedy decoding and start-of-call budget accounting as the main experiment.
+Because of the CPU compute available, the extended experiments use subsets,
+which we state explicitly; their results are therefore less precise than the
+main 80-task study.
+
+\subsection{Model scale: 1.5B versus 3B}
+\textbf{Setup.} We repeated the four systems with
+Qwen2.5-Coder-3B-Instruct (Q4\_K\_M GGUF) on the first \NCommon{} tasks of the
+same interleaved task list (\NCommonHE{} HumanEval + \NCommonMBPP{} MBPP), with
+the same configured budget of \MaxBudget{} tokens. The run was stopped after
+these \NCommon{} tasks for compute reasons; Table~\ref{tab:models} compares
+both models on exactly these shared tasks, with 95\% bootstrap confidence
+intervals (10{,}000 resamples over tasks).
+
+\begin{table*}[t]
+\centering
+\caption{Model scale. pass@1 (\%), 95\% bootstrap CI and mean tokens per task
+on the \NCommon{} tasks completed by both models (\NCommonHE{} HumanEval +
+\NCommonMBPP{} MBPP; configured budget \MaxBudget{} tokens).}
+\label{tab:models}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-Coder-1.5B} & \multicolumn{3}{c}{Qwen2.5-Coder-3B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+System & pass@1 & 95\% CI & Tokens & pass@1 & 95\% CI & Tokens \\
+\midrule
+\csname @@input\endcsname table_models.tex
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Results.} The larger model raised every system's accuracy, and it
+raised the team's accuracy most. With 1.5B the team trailed the single agent
+on these tasks (\SmMultiPass{}\% vs.\ \SmSinglePass{}\%); with 3B the two were
+tied at \LgSinglePass{}\% (McNemar $p=\LgPSingleMulti{}$), while the team still
+used more tokens (\LgMultiTokens{} vs.\ \LgSingleTokens{}). Retrieval remained
+the least accurate configuration (\LgMultiRagPass{}\%), and the router
+(\LgRouterPass{}\%) again sat between the single agent and the RAG team. No
+pairwise difference within the 3B model is statistically significant on
+\NCommon{} tasks (Table~\ref{tab:mcnemar3b}). This pattern is consistent with
+the hypothesis that the penalty of role specialisation shrinks as the model
+becomes better at following plans and diagnoses, but two model sizes and
+\NCommon{} tasks are not sufficient to establish a trend.
+
+\begin{table}[t]
+\centering
+\caption{Exact McNemar tests within the 3B model (\NCommon{} tasks).}
+\label{tab:mcnemar3b}
+\begin{tabular}{lccc}
+\toprule
+Comparison (A vs.\ B) & A only & B only & $p$ \\
+\midrule
+\csname @@input\endcsname table_mcnemar_3b.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+ABLATION_PLACEHOLDER
+
+\subsection{Repository-level tasks: SWE-bench Lite subset}
+\textbf{Setup.} To test whether the findings transfer to repository-level
+bug fixing, we built an Agentless-style~\cite{xia2024agentless} pipeline for
+SWE-bench Lite~\cite{jimenez2024swebench}. A deterministic subset of
+\NSwe{} instances was selected from five repositories (requests, seaborn,
+pylint, pytest and sphinx; 4 each), restricted to issues whose reference patch
+edits one file and at most 30 lines (seed 42). For each issue, BM25 ranks the
+repository's non-test Python files and then function-level chunks against the
+issue text; the top chunks form the code context. The agents edit code through
+SEARCH/REPLACE blocks. Single, PCT and the router are implemented as in the
+main study; PCT+RAG has no repository-level analogue and was not run. Agents
+never see repository tests: their only feedback is whether an edit applies
+cleanly and the edited file compiles. The resulting \texttt{git diff} is
+evaluated with the official SWE-bench harness in Docker. The configured budget
+was 8{,}000 tokens per issue and the model was Qwen2.5-Coder-3B.
+
+Because prebuilt evaluation images could not be downloaded in our
+environment, the harness images were built locally. To validate this setup we
+evaluated the reference (gold) patches: they resolved only \NSweGold{} of the
+\NSwe{} issues. The remaining issues fail even with the reference patch, for
+example because of network-dependent tests or dependency versions in the
+locally built environments, so at most \NSweGold{} issues are solvable in our
+setup.
+
+\begin{table}[t]
+\centering
+\caption{SWE-bench Lite subset (\NSwe{} issues, Qwen2.5-Coder-3B, configured
+budget 8{,}000 tokens). ``Applied'' = patch applies and compiles; ``Resolved''
+= official harness. Reference patches resolve \NSweGold{}/\NSwe{} issues in
+our environment.}
+\label{tab:swe}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+System & Resolved & Applied & Tokens & Calls & LLM s & Escal. \\
+\midrule
+\csname @@input\endcsname table_swe.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.} No system resolved any issue (resolved rate 0/\NSwe{} for
+Single, PCT and the router; Table~\ref{tab:swe}). The systems differed in how
+often they produced a patch that applies and compiles: the router
+(\SweRouterApplied{}/\NSwe{}) and the single agent
+(\SweSingleApplied{}/\NSwe{}) did so more often than PCT
+(\SweMultiApplied{}/\NSwe{}). For all systems the most common failure was
+SEARCH text that did not match the source file; PCT additionally produced
+answers without any edit block (4 issues) or an edit to a non-existent file, which is
+consistent with the free-text plan distracting the Coder from
+the required edit format. Token consumption exceeded the
+configured budget in many issues (\SweSingleOver{}, \SweMultiOver{} and
+\SweRouterOver{} of \NSwe{} for Single, PCT and the router), because a single
+repository-level prompt is long. We therefore draw only a limited conclusion:
+with a 3B model on a CPU, neither collaboration nor routing made
+repository-level repair feasible, and the resolved rate cannot discriminate
+between the systems. A meaningful repository-level comparison requires larger
+models, more issues and an evaluation environment in which all reference
+patches pass.

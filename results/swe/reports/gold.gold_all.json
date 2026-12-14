@@ -1,0 +1,49 @@
+{
+    "total_instances": 4,
+    "submitted_instances": 20,
+    "completed_instances": 4,
+    "resolved_instances": 1,
+    "unresolved_instances": 3,
+    "empty_patch_instances": 0,
+    "error_instances": 0,
+    "completed_ids": [
+        "sphinx-doc__sphinx-8435",
+        "sphinx-doc__sphinx-8506",
+        "sphinx-doc__sphinx-8713",
+        "sphinx-doc__sphinx-8721"
+    ],
+    "incomplete_ids": [],
+    "empty_patch_ids": [],
+    "submitted_ids": [
+        "mwaskom__seaborn-2848",
+        "mwaskom__seaborn-3010",
+        "mwaskom__seaborn-3190",
+        "mwaskom__seaborn-3407",
+        "psf__requests-2148",
+        "psf__requests-2317",
+        "psf__requests-2674",
+        "psf__requests-3362",
+        "pylint-dev__pylint-6506",
+        "pylint-dev__pylint-7080",
+        "pylint-dev__pylint-7114",
+        "pylint-dev__pylint-7993",
+        "pytest-dev__pytest-5221",
+        "pytest-dev__pytest-5692",
+        "pytest-dev__pytest-7168",
+        "pytest-dev__pytest-7220",
+        "sphinx-doc__sphinx-8435",
+        "sphinx-doc__sphinx-8506",
+        "sphinx-doc__sphinx-8713",
+        "sphinx-doc__sphinx-8721"
+    ],
+    "resolved_ids": [
+        "sphinx-doc__sphinx-8713"
+    ],
+    "unresolved_ids": [
+        "sphinx-doc__sphinx-8435",
+        "sphinx-doc__sphinx-8506",
+        "sphinx-doc__sphinx-8721"
+    ],
+    "error_ids": [],
+    "schema_version": 2
+}

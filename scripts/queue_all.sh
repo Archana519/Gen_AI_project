@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Runs after the 3B benchmark: SWE-bench Lite subset with 3B, gold validation, then ablations.
 cd "$(dirname "$0")/.."
-while pgrep -f "out results/qwen3b" >/dev/null; do sleep 60; done
-echo "== 3B benchmark finished $(date)"
+echo "== queue start $(date)"
 M=/root/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf; NAME=qwen2.5-coder-3b-instruct-q4_k_m
 for SYS in single multi router; do
   python -m mascg.swe run --system $SYS --model $M --threads 4 --n 20 --budget 8000
