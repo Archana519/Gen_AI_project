@@ -90,9 +90,11 @@ embeddings, and write the team's verified solutions back as shared memory.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/architecture.pdf}
-\caption{Cost-aware Planner--Coder--Tester framework. A cheap single-agent
-attempt is checked against the visible tests; only failures are escalated to
-the retrieval-augmented team. All LLM calls draw from one token budget.}
+\caption{Framework architecture. (a) Components and their connections; grey
+boxes mark the contributions (cost-aware router, shared retrieval memory and
+the Tester's repair loop). A cheap single-Coder attempt is escalated to the
+team only when it fails its visible tests, and every LLM call is charged to one
+shared token budget $B$. (b) Per-task processing steps and stop rules.}
 \label{fig:arch}
 \end{figure*}
 
