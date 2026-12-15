@@ -89,12 +89,13 @@ embeddings, and write the team's verified solutions back as shared memory.
 \section{System Design}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/architecture.pdf}
-\caption{Framework architecture. (a) Components and their connections; grey
-boxes mark the contributions (cost-aware router, shared retrieval memory and
-the Tester's repair loop). A cheap single-Coder attempt is escalated to the
-team only when it fails its visible tests, and every LLM call is charged to one
-shared token budget $B$. (b) Per-task processing steps and stop rules.}
+\includegraphics[width=0.85\textwidth]{figures/architecture_pct.png}
+\caption{Cost-aware Planner--Coder--Tester framework. A cheap single-Coder
+attempt (2) is checked against the visible tests (3); passing tasks are answered
+directly, failing tasks are escalated to the LangGraph team: FAISS retrieval
+memory (4), Planner (5), Coder (6) and Tester (7), with Tester diagnoses fed
+back to the Coder. Every LLM call is charged to one shared per-task token
+budget $B$.}
 \label{fig:arch}
 \end{figure*}
 
